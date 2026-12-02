@@ -33,6 +33,8 @@ function CategoryActivities({ kind, slug }: { kind: ActivityKind; slug: string }
   const { categories, categoriesLoaded, isSuperAdmin } = useAdminContext()
   const category = categories[kind].find((c) => c.slug === slug)
   const labels = KIND_LABELS[kind]
+  // Tournaments are permanent — no archive or delete. Events (seminars, etc.) can still be archived.
+  const canArchive = kind !== 'TOURNAMENT'
 
   const [view, setView] = useState<View>('UPCOMING')
   const [reloadToken, setReloadToken] = useState(0)
@@ -45,6 +47,11 @@ function CategoryActivities({ kind, slug }: { kind: ActivityKind; slug: string }
 
   useEffect(() => {
     if (!categoryId) return
+    // Tournaments have no archived view; keep the list on a status tab.
+    if (!canArchive && view === 'ARCHIVED') {
+      setView('UPCOMING')
+      return
+    }
     let cancelled = false
     const filters =
       view === 'ARCHIVED'
@@ -59,7 +66,7 @@ function CategoryActivities({ kind, slug }: { kind: ActivityKind; slug: string }
         }
       })
     return () => { cancelled = true }
-  }, [kind, categoryId, view, requestKey])
+  }, [kind, categoryId, view, requestKey, canArchive])
 
   const reload = () => setReloadToken((t) => t + 1)
 
@@ -74,13 +81,18 @@ function CategoryActivities({ kind, slug }: { kind: ActivityKind; slug: string }
   }
 
   const handleArchive = (item: Activity) => {
+    if (!canArchive) return
     if (!window.confirm(`Archive "${item.title}"? It will be hidden from the website and these tabs.`)) return
     runAction(() => adminActivitiesApi.archive(item.event_id))
   }
 
-  const handleRestore = (item: Activity) => runAction(() => adminActivitiesApi.restore(item.event_id))
+  const handleRestore = (item: Activity) => {
+    if (!canArchive) return
+    runAction(() => adminActivitiesApi.restore(item.event_id))
+  }
 
   const handleDelete = (item: Activity) => {
+    if (!canArchive) return
     if (!window.confirm(`Permanently delete "${item.title}"? This cannot be undone.`)) return
     runAction(() => adminActivitiesApi.remove(item.event_id))
   }
@@ -109,17 +121,21 @@ function CategoryActivities({ kind, slug }: { kind: ActivityKind; slug: string }
         description={
           archivedView
             ? `Archived ${labels.plural.toLowerCase()} are hidden from the website. Restore one to show it again.`
-            : `Manage ${category.name.toLowerCase()} ${labels.plural.toLowerCase()}. Archive instead of deleting to keep the history.`
+            : canArchive
+              ? `Manage ${category.name.toLowerCase()} ${labels.plural.toLowerCase()}. Archive instead of deleting to keep the history.`
+              : `Manage ${category.name.toLowerCase()} ${labels.plural.toLowerCase()}. Tournaments stay in the list permanently.`
         }
         actions={
           <div className="d-flex gap-2">
-            <Button
-              variant={archivedView ? 'secondary' : 'outline-secondary'}
-              size="sm"
-              onClick={() => setView(archivedView ? 'UPCOMING' : 'ARCHIVED')}
-            >
-              {archivedView ? `Back to ${labels.plural.toLowerCase()}` : 'View archived'}
-            </Button>
+            {canArchive && (
+              <Button
+                variant={archivedView ? 'secondary' : 'outline-secondary'}
+                size="sm"
+                onClick={() => setView(archivedView ? 'UPCOMING' : 'ARCHIVED')}
+              >
+                {archivedView ? `Back to ${labels.plural.toLowerCase()}` : 'View archived'}
+              </Button>
+            )}
             <Button variant="primary" size="sm" onClick={() => setModal({ editing: null })}>
               Add {labels.singular}
             </Button>
@@ -180,6 +196,11 @@ function CategoryActivities({ kind, slug }: { kind: ActivityKind; slug: string }
                     {kind === 'TOURNAMENT' && item.requires_auction && (
                       <span className="badge text-bg-info ms-2 fw-normal">Auction</span>
                     )}
+                    {kind === 'TOURNAMENT' && item.requires_payment && (
+                      <span className="badge text-bg-warning ms-2 fw-normal">
+                        Paid{item.registration_fee != null ? ` · ₹${Number(item.registration_fee)}` : ''}
+                      </span>
+                    )}
                   </td>
                   <td>{item.venue || '—'}</td>
                   <td className="text-center">{item.days ?? '—'}</td>
@@ -206,9 +227,11 @@ function CategoryActivities({ kind, slug }: { kind: ActivityKind; slug: string }
                           <Button size="sm" variant="outline-primary" onClick={() => setModal({ editing: item })}>
                             Edit
                           </Button>
-                          <Button size="sm" variant="outline-secondary" onClick={() => handleArchive(item)}>
-                            Archive
-                          </Button>
+                          {canArchive && (
+                            <Button size="sm" variant="outline-secondary" onClick={() => handleArchive(item)}>
+                              Archive
+                            </Button>
+                          )}
                         </>
                       )}
                     </div>

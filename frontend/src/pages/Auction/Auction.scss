@@ -125,6 +125,11 @@
     overflow: auto;
   }
 
+  &__players-pager {
+    flex: 0 0 auto;
+    background: var(--surface, #fff);
+  }
+
   &__stage {
     min-width: 0;
     flex: 1 1 auto;

@@ -96,7 +96,7 @@ code {
 
 .nav-tabs .nav-link:hover,
 .nav-tabs .nav-link.active {
-  color: var(--primary, #000066);
+  color: var(--link, #0040C1);
 }
 
 .nav-tabs::after {
@@ -107,7 +107,7 @@ code {
   width: var(--tab-indicator-width, 0);
   height: 3px;
   border-radius: 3px 3px 0 0;
-  background: var(--primary, #000066);
+  background: var(--link, #0040C1);
   transform: translate(var(--tab-indicator-left, 0), calc(var(--tab-indicator-top, 0px) - 3px));
   pointer-events: none;
 }

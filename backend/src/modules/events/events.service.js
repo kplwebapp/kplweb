@@ -33,6 +33,31 @@ const checkCategory = async (categoryId, kind) => {
   }
 };
 
+/** Payment is only meaningful for tournaments; fee is required when payment is on. */
+const applyPaymentFlags = (changes, kind) => {
+  if (kind !== KINDS.TOURNAMENT) {
+    changes.requires_payment = false;
+    changes.registration_fee = null;
+    changes.payment_upi_id = null;
+    changes.payment_account_name = null;
+    changes.payment_account_details = null;
+    return;
+  }
+  changes.requires_payment = Boolean(changes.requires_payment);
+  if (!changes.requires_payment) {
+    changes.registration_fee = null;
+    changes.payment_upi_id = null;
+    changes.payment_account_name = null;
+    changes.payment_account_details = null;
+    return;
+  }
+  const fee = Number(changes.registration_fee);
+  if (!Number.isFinite(fee) || fee <= 0) {
+    throw new ApiError(400, 'Enter a registration fee greater than zero when payment is required.');
+  }
+  changes.registration_fee = fee;
+};
+
 const notFound = () => new ApiError(404, 'Not found');
 
 const eventsService = {
@@ -58,6 +83,7 @@ const eventsService = {
     await checkCategory(changes.category_id, changes.kind);
     if (changes.kind !== KINDS.TOURNAMENT) changes.requires_auction = false;
     else changes.requires_auction = Boolean(changes.requires_auction);
+    applyPaymentFlags(changes, changes.kind);
     const slug = await uniqueSlug(changes.slug || changes.title);
     return eventsRepository.create({ ...changes, slug });
   },
@@ -93,10 +119,44 @@ const eventsService = {
       }
     }
 
+    if (
+      has(changes, 'requires_payment') ||
+      has(changes, 'registration_fee') ||
+      has(changes, 'payment_upi_id') ||
+      has(changes, 'payment_account_name') ||
+      has(changes, 'payment_account_details')
+    ) {
+      const merged = {
+        requires_payment: has(changes, 'requires_payment')
+          ? changes.requires_payment
+          : existing.requires_payment,
+        registration_fee: has(changes, 'registration_fee')
+          ? changes.registration_fee
+          : existing.registration_fee,
+        payment_upi_id: has(changes, 'payment_upi_id')
+          ? changes.payment_upi_id
+          : existing.payment_upi_id,
+        payment_account_name: has(changes, 'payment_account_name')
+          ? changes.payment_account_name
+          : existing.payment_account_name,
+        payment_account_details: has(changes, 'payment_account_details')
+          ? changes.payment_account_details
+          : existing.payment_account_details,
+      };
+      applyPaymentFlags(merged, existing.kind);
+      Object.assign(changes, merged);
+    }
+
     return eventsRepository.update(id, changes);
   },
 
   setArchived: async (id, archived) => {
+    const existing = await eventsRepository.findById(id);
+    if (!existing) throw notFound();
+    // Tournaments are permanent records — never archive them.
+    if (existing.kind === KINDS.TOURNAMENT && archived) {
+      throw new ApiError(400, 'Tournaments cannot be archived.');
+    }
     const item = await eventsRepository.setArchived(id, archived);
     if (!item) throw notFound();
     return item;
@@ -124,6 +184,12 @@ const eventsService = {
   },
 
   remove: async (id) => {
+    const existing = await eventsRepository.findById(id);
+    if (!existing) throw notFound();
+    // Tournaments are never deleted — keep history and linked matches/teams intact.
+    if (existing.kind === KINDS.TOURNAMENT) {
+      throw new ApiError(400, 'Tournaments cannot be deleted.');
+    }
     const previous = await eventsRepository.findImageById(id);
     const galleryPhotos = await tournamentDetailsRepository.findPhotoUrls(id);
     const deleted = await eventsRepository.remove(id);

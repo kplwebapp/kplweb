@@ -205,3 +205,13 @@ export const STAGE_LABELS: Record<MatchStage, string> = {
   SEMI_FINAL: 'Semi-final',
   FINAL: 'Final',
 };
+
+/** Section headings on the public cricket scores page. */
+export const SCORE_STAGE_SECTION_TITLES: Record<MatchStage, string> = {
+  LEAGUE: 'League matches',
+  QUARTER_FINAL: 'Quarter-final matches',
+  SEMI_FINAL: 'Semi-final matches',
+  FINAL: 'Final match',
+};
+
+export const MATCH_STAGE_ORDER: MatchStage[] = ['LEAGUE', 'QUARTER_FINAL', 'SEMI_FINAL', 'FINAL'];

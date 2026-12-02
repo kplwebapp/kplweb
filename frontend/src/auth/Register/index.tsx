@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Form, Button, FloatingLabel, Alert, Row, Col } from 'react-bootstrap'
 import LoginRegisterLayout from '../../layouts/LoginRegisterLayout'
-import { VIBHAAG_OPTIONS, BLOOD_GROUP_OPTIONS } from '@/constants/profileOptions'
+import { VIBHAAG_OPTIONS, BLOOD_GROUP_OPTIONS, GENDER_OPTIONS } from '@/constants/profileOptions'
 import './Register.scss'
 
 type Props = {
@@ -15,6 +15,7 @@ type FormData = {
   email: string
   mobile: string
   dateOfBirth: string
+  gender: string
   vibhaag: string
   bloodGroup: string
   password: string
@@ -28,6 +29,7 @@ const FORM_FIELDS: (keyof FormData)[] = [
   'email',
   'mobile',
   'dateOfBirth',
+  'gender',
   'vibhaag',
   'bloodGroup',
   'password',
@@ -42,6 +44,7 @@ export default function Register({ navigate }: Props) {
     email: '',
     mobile: '',
     dateOfBirth: '',
+    gender: '',
     vibhaag: '',
     bloodGroup: '',
     password: '',
@@ -94,6 +97,8 @@ export default function Register({ navigate }: Props) {
       }
     } else if (name === 'dateOfBirth' && !value) {
       errors.dateOfBirth = 'Date of birth is required'
+    } else if (name === 'gender' && !value) {
+      errors.gender = 'Gender is required'
     } else if (name === 'vibhaag' && !value) {
       errors.vibhaag = 'Vibhaag is required'
     } else if (name === 'bloodGroup' && !value) {
@@ -185,6 +190,7 @@ export default function Register({ navigate }: Props) {
           email: formData.email.trim(),
           mobile: formData.mobile.trim(),
           dateOfBirth: formData.dateOfBirth,
+          gender: formData.gender,
           vibhaag: formData.vibhaag,
           bloodGroup: formData.bloodGroup,
           password: formData.password,
@@ -319,6 +325,28 @@ export default function Register({ navigate }: Props) {
                 />
               </FloatingLabel>
               {fieldErrors.dateOfBirth && <div className="field-error">{fieldErrors.dateOfBirth}</div>}
+            </Form.Group>
+          </Col>
+          <Col md={12}>
+            <Form.Group>
+              <FloatingLabel controlId="gender" label="Gender">
+                <Form.Select
+                  name="gender"
+                  value={formData.gender}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  aria-label="Gender"
+                  isInvalid={!!fieldErrors.gender}
+                >
+                  <option value="">Select Gender</option>
+                  {GENDER_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </Form.Select>
+              </FloatingLabel>
+              {fieldErrors.gender && <div className="field-error">{fieldErrors.gender}</div>}
             </Form.Group>
           </Col>
         </Row>

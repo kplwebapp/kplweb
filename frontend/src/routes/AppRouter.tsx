@@ -9,6 +9,10 @@ const About = lazy(() => import('@/pages/About'));
 const ActivityList = lazy(() => import('@/pages/Events'));
 const ActivityDetail = lazy(() => import('@/pages/EventDetail'));
 const TournamentRegister = lazy(() => import('@/pages/TournamentRegister'));
+const PaymentSuccess = lazy(() => import('@/pages/TournamentRegister/PaymentSuccess'));
+const PaymentCallback = lazy(() => import('@/pages/TournamentRegister/PaymentCallback'));
+const TournamentScores = lazy(() => import('@/pages/TournamentScores'));
+const MatchScorecard = lazy(() => import('@/pages/TournamentScores/MatchScorecard'));
 const Gallery = lazy(() => import('@/pages/Gallery'));
 const Contact = lazy(() => import('@/pages/Contact'));
 const Login = lazy(() => import('@/auth/Login'));
@@ -82,7 +86,11 @@ export default function AppRouter() {
             path="/tournaments/:slug"
             element={<LayoutRoute><ActivityDetail kind="TOURNAMENT" singular="Tournament" label="Tournaments" path="/tournaments" /></LayoutRoute>}
           />
+          <Route path="/tournaments/:slug/scores" element={<LayoutRoute><TournamentScores /></LayoutRoute>} />
+          <Route path="/tournaments/:slug/scores/:matchId" element={<LayoutRoute><MatchScorecard /></LayoutRoute>} />
           <Route path="/tournaments/:slug/register" element={<LayoutRoute><TournamentRegister /></LayoutRoute>} />
+          <Route path="/tournaments/:slug/payment/callback" element={<LayoutRoute><PaymentCallback /></LayoutRoute>} />
+          <Route path="/tournaments/:slug/payment-success" element={<LayoutRoute><PaymentSuccess /></LayoutRoute>} />
           <Route path="/teams" element={<LayoutRoute><Teams /></LayoutRoute>} />
           <Route path="/players" element={<LayoutRoute><Players /></LayoutRoute>} />
           <Route path="/fixtures" element={<LayoutRoute><Fixtures /></LayoutRoute>} />

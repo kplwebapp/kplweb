@@ -1,5 +1,6 @@
 import {
   AUCTION_PLAYER_CATEGORIES,
+  DEFAULT_BID_INCREMENT,
   DEFAULT_MAX_PLAYERS_PER_TEAM,
   DEFAULT_POINTS_PER_TEAM,
 } from '@/constants/auctionOptions'
@@ -34,7 +35,7 @@ export const EMPTY_SETTINGS: SettingsDraft = {
   budget_per_team: String(DEFAULT_POINTS_PER_TEAM),
   max_players_per_team: String(DEFAULT_MAX_PLAYERS_PER_TEAM),
   min_players_per_team: '11',
-  min_bid_increment: '1',
+  min_bid_increment: String(DEFAULT_BID_INCREMENT),
   default_base_price: '0',
 }
 

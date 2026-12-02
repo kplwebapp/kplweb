@@ -72,7 +72,9 @@ const build = async (auctionId) => {
       ...publicLot(current),
       bid_round: current.bid_round,
       highest: highest && { amount: highest.amount, team_id: highest.team_id, team_name: highest.team_name },
-      next_min_bid: highest ? highest.amount + 1 : 0,
+      next_min_bid: highest
+        ? highest.amount + Math.max(1, Number(increment) || 1)
+        : Math.max(1, Number(increment) || 1),
       points_spent: highest ? highest.amount : 0,
       bids: bids.slice(0, RECENT_BIDS).map((b) => ({
         amount: b.amount,

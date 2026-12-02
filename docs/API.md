@@ -154,6 +154,29 @@ Permission: `dashboard:read`
 
 ---
 
+## Administration Portal
+
+Base path: `/api/v1/admin`. Every route requires an admin session. Platform administrators see all organizations. Organization administrators see only their memberships.
+
+| Method | Endpoint | Permission |
+|--------|----------|------------|
+| GET | `/v1/admin/context` | `admin:access` |
+| GET | `/v1/admin/dashboard` | `dashboard:read` |
+| GET | `/v1/admin/organizations` | `organizations:read` |
+| POST | `/v1/admin/organizations` | `organizations:write` |
+| GET | `/v1/admin/seasons` | `seasons:read` |
+| POST | `/v1/admin/seasons` | `seasons:write` |
+| POST | `/v1/admin/seasons/:id/activate` | `seasons:write` |
+| POST | `/v1/admin/seasons/:id/close` | `seasons:write` |
+| POST | `/v1/admin/seasons/:id/archive` | `seasons:write` |
+| POST | `/v1/admin/seasons/:id/clone` | `seasons:write` |
+| GET | `/v1/admin/registrations` | `registrations:read` |
+| GET | `/v1/admin/registrations/export` | `registrations:read` |
+| POST | `/v1/admin/registrations/:id/decision` | `registrations:approve` |
+| POST | `/v1/admin/registrations/bulk` | `registrations:approve` |
+
+Registration decisions (`approve`, `reject`, `request_info`, `waitlist`, `assign_category`, identity, eligibility, auction eligibility) are stored on the registration, in `registration_decisions`, and in `audit_logs`. Approval does not set auction eligibility or assign a team. Bulk responses list each failed registration.
+
 ## Health
 
 `GET /api/health` — API health check

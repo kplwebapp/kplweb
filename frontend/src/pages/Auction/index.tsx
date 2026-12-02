@@ -1,6 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Badge, Button, Card, Col, Container, Modal, Row, Spinner, Table } from 'react-bootstrap'
+import {
+  Badge,
+  Button,
+  Card,
+  Col,
+  Container,
+  FloatingLabel,
+  Form,
+  Modal,
+  Pagination,
+  Row,
+  Spinner,
+  Table,
+} from 'react-bootstrap'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCalendarDays, faCompress, faExpand, faLocationDot } from '@fortawesome/free-solid-svg-icons'
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
@@ -347,8 +360,169 @@ function PlayerDetailPanel({
   )
 }
 
+const PLAYERS_PAGE_SIZE = 10
+
+function RegisteredPlayersPanel({
+  players,
+  categories,
+  activeLotId,
+}: {
+  players: PublicLot[]
+  categories: AuctionSnapshot['categories']
+  activeLotId: number | null
+}) {
+  const [category, setCategory] = useState('all')
+  const [page, setPage] = useState(1)
+
+  const categoryOptions = useMemo(() => {
+    const names = new Set<string>()
+    categories.forEach((c) => {
+      if (c.name.trim()) names.add(c.name.trim())
+    })
+    players.forEach((p) => {
+      if (p.category?.trim()) names.add(p.category.trim())
+    })
+    return Array.from(names).sort((a, b) => a.localeCompare(b))
+  }, [categories, players])
+
+  const filtered = useMemo(() => {
+    if (category === 'all') return players
+    if (category === 'uncategorised') return players.filter((p) => !p.category?.trim())
+    return players.filter((p) => (p.category || '').trim() === category)
+  }, [players, category])
+
+  useEffect(() => {
+    setPage(1)
+  }, [category])
+
+  const hasUncategorised = players.some((p) => !p.category?.trim())
+  const total = filtered.length
+  const totalPages = Math.max(1, Math.ceil(total / PLAYERS_PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const rangeStart = total === 0 ? 0 : (safePage - 1) * PLAYERS_PAGE_SIZE + 1
+  const rangeEnd = Math.min(safePage * PLAYERS_PAGE_SIZE, total)
+  const pageRows = filtered.slice((safePage - 1) * PLAYERS_PAGE_SIZE, safePage * PLAYERS_PAGE_SIZE)
+
+  const pageItems = useMemo(() => {
+    const window = 5
+    const start = Math.max(1, safePage - Math.floor(window / 2))
+    const end = Math.min(totalPages, start + window - 1)
+    const from = Math.max(1, end - window + 1)
+    return Array.from({ length: end - from + 1 }, (_, i) => from + i)
+  }, [safePage, totalPages])
+
+  return (
+    <Card className="border-0 shadow-sm auction-live__card auction-live__players-col w-100">
+      <Card.Header className="bg-transparent">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <span className="fw-semibold">Registered players</span>
+          <span className="small text-muted">
+            {total === 0 ? '0 players' : `${rangeStart}–${rangeEnd} of ${total}`}
+          </span>
+        </div>
+        <FloatingLabel controlId="auction-player-category" label="Category">
+          <Form.Select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="Filter players by category"
+          >
+            <option value="all">All categories</option>
+            {categoryOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+            {hasUncategorised && <option value="uncategorised">Uncategorised</option>}
+          </Form.Select>
+        </FloatingLabel>
+      </Card.Header>
+      <Card.Body className="p-0 auction-live__players-body">
+        <div className="auction-live__player-table">
+          <Table responsive hover className="mb-0 align-middle">
+            <thead className="table-light">
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Vibhaag</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pageRows.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="p-3">
+                    <EmptyState
+                      art="auction"
+                      title={players.length === 0 ? 'No players left in the list' : 'No players in this category'}
+                      compact
+                    >
+                      {players.length === 0
+                        ? 'The pool is empty for now — check back when more players are added.'
+                        : 'Try another category to see more registered players.'}
+                    </EmptyState>
+                  </td>
+                </tr>
+              ) : (
+                pageRows.map((lot) => (
+                  <tr
+                    key={lot.lot_id}
+                    className={activeLotId === lot.lot_id ? 'auction-live__row--active' : undefined}
+                  >
+                    <td>{lot.lot_number}</td>
+                    <td className="fw-semibold">{lot.player_name}</td>
+                    <td>{lot.vibhaag || '—'}</td>
+                    <td>
+                      <Badge
+                        bg={lotBadge(lot)}
+                        text={lot.status === 'PENDING' ? 'dark' : undefined}
+                      >
+                        {lot.status_label}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </Table>
+        </div>
+        {totalPages > 1 && (
+          <div className="auction-live__players-pager d-flex justify-content-center p-2 border-top">
+            <Pagination size="sm" className="mb-0">
+              <Pagination.Prev
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              />
+              {pageItems[0] > 1 && (
+                <>
+                  <Pagination.Item onClick={() => setPage(1)}>{1}</Pagination.Item>
+                  {pageItems[0] > 2 && <Pagination.Ellipsis disabled />}
+                </>
+              )}
+              {pageItems.map((p) => (
+                <Pagination.Item key={p} active={p === safePage} onClick={() => setPage(p)}>
+                  {p}
+                </Pagination.Item>
+              ))}
+              {pageItems[pageItems.length - 1] < totalPages && (
+                <>
+                  {pageItems[pageItems.length - 1] < totalPages - 1 && <Pagination.Ellipsis disabled />}
+                  <Pagination.Item onClick={() => setPage(totalPages)}>{totalPages}</Pagination.Item>
+                </>
+              )}
+              <Pagination.Next
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              />
+            </Pagination>
+          </div>
+        )}
+      </Card.Body>
+    </Card>
+  )
+}
+
 function Board({ snapshot, fullscreen, onToggleFullscreen }: BoardProps) {
-  const { auction, teams, pool } = snapshot
+  const { auction, teams, pool, categories } = snapshot
   const listedPlayers = pool ?? snapshot.lots.filter((l) => l.status !== 'SOLD')
   // Prefer the SSE/API current lot; fall back to any ON_BLOCK row if the snapshot is briefly out of sync.
   const liveCurrent =
@@ -407,53 +581,11 @@ function Board({ snapshot, fullscreen, onToggleFullscreen }: BoardProps) {
 
       <Row className="g-3 mb-4 auction-live__board-row">
         <Col lg={5} className="d-flex">
-          <Card className="border-0 shadow-sm auction-live__card auction-live__players-col w-100">
-            <Card.Header className="bg-transparent fw-semibold">Registered players</Card.Header>
-            <Card.Body className="p-0 auction-live__players-body">
-              <div className="auction-live__player-table">
-                <Table responsive hover className="mb-0 align-middle">
-                  <thead className="table-light">
-                    <tr>
-                      <th>#</th>
-                      <th>Player</th>
-                      <th>Vibhaag</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {listedPlayers.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="p-3">
-                          <EmptyState art="auction" title="No players left in the list" compact>
-                            The pool is empty for now — check back when more players are added.
-                          </EmptyState>
-                        </td>
-                      </tr>
-                    ) : (
-                      listedPlayers.map((lot) => (
-                        <tr
-                          key={lot.lot_id}
-                          className={activeLotId === lot.lot_id ? 'auction-live__row--active' : undefined}
-                        >
-                          <td>{lot.lot_number}</td>
-                          <td className="fw-semibold">{lot.player_name}</td>
-                          <td>{lot.vibhaag || '—'}</td>
-                          <td>
-                            <Badge
-                              bg={lotBadge(lot)}
-                              text={lot.status === 'PENDING' ? 'dark' : undefined}
-                            >
-                              {lot.status_label}
-                            </Badge>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </Table>
-              </div>
-            </Card.Body>
-          </Card>
+          <RegisteredPlayersPanel
+            players={listedPlayers}
+            categories={categories}
+            activeLotId={activeLotId}
+          />
         </Col>
 
         <Col lg={7} className="d-flex">

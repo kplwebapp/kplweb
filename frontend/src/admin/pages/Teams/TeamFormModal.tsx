@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Alert, Button, Form, Modal } from 'react-bootstrap'
+import { Alert, Button, FloatingLabel, Form, Modal } from 'react-bootstrap'
 import TeamBadge from '@/components/tournament/TeamBadge'
 import { adminTeamsApi, type Team } from '@/services/api/tournamentApi'
 import type { Category } from '@/services/api/activitiesApi'
@@ -91,61 +91,72 @@ export default function TeamFormModal({ editing, games, defaultGameId, onClose, 
         </Modal.Header>
         <Modal.Body>
           {error && <Alert variant="danger">{error}</Alert>}
-          <Form.Group className="mb-3" controlId="team-game">
-            <Form.Label>Game</Form.Label>
+          <FloatingLabel controlId="team-game" label="Game" className="mb-3">
             <Form.Select value={gameId} onChange={(e) => setGameId(e.target.value)} required>
               <option value="">Choose a game…</option>
               {games.map((game) => (
                 <option key={game.category_id} value={game.category_id}>{game.name}</option>
               ))}
             </Form.Select>
-          </Form.Group>
-          <Form.Group className="mb-3" controlId="team-name">
-            <Form.Label>Team name</Form.Label>
-            <Form.Control value={name} onChange={(e) => setName(e.target.value)} maxLength={100} required pattern=".*\S.*" autoFocus />
-          </Form.Group>
+          </FloatingLabel>
+          <FloatingLabel controlId="team-name" label="Team name" className="mb-3">
+            <Form.Control
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={100}
+              required
+              pattern=".*\S.*"
+              autoFocus
+              placeholder="Team name"
+            />
+          </FloatingLabel>
           <div className="row g-3 mb-3">
-            <Form.Group className="col-6" controlId="team-code">
-              <Form.Label>Code</Form.Label>
-              <Form.Control
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                maxLength={10}
-                placeholder="e.g. VWA"
-              />
-            </Form.Group>
-            <Form.Group className="col-6" controlId="team-short-name">
-              <Form.Label>Short name</Form.Label>
-              <Form.Control value={shortName} onChange={(e) => setShortName(e.target.value)} maxLength={50} />
-            </Form.Group>
-          </div>
-          <Form.Group controlId="team-logo">
-            <Form.Label>Logo</Form.Label>
-            <div className="d-flex align-items-center gap-3">
-              {previewUrl ? (
-                <img src={previewUrl} alt="Selected logo" className="team-badge team-badge--logo" style={{ width: 56, height: 56 }} />
-              ) : (
-                <TeamBadge name={name || '?'} logo={currentLogo} size={56} />
-              )}
-              <div className="flex-grow-1">
+            <div className="col-6">
+              <FloatingLabel controlId="team-code" label="Code">
                 <Form.Control
-                  type="file"
-                  accept={ACTIVITY_IMAGE_ACCEPT}
-                  onChange={(e) => chooseFile((e.target as HTMLInputElement).files?.[0])}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  maxLength={10}
+                  placeholder="e.g. VWA"
                 />
-                <Form.Text muted>JPG, PNG or GIF, up to 2 MB. Without a logo the team's initials are shown.</Form.Text>
-              </div>
+              </FloatingLabel>
             </div>
-            {editing?.team_logo && !logoFile && (
-              <Form.Check
-                className="mt-2"
-                id="team-remove-logo"
-                label="Remove logo (show initials)"
-                checked={removeLogo}
-                onChange={(e) => setRemoveLogo(e.target.checked)}
-              />
+            <div className="col-6">
+              <FloatingLabel controlId="team-short-name" label="Short name">
+                <Form.Control
+                  value={shortName}
+                  onChange={(e) => setShortName(e.target.value)}
+                  maxLength={50}
+                  placeholder="Short name"
+                />
+              </FloatingLabel>
+            </div>
+          </div>
+          <div className="mb-1 fw-semibold small text-muted">Logo</div>
+          <div className="d-flex align-items-center gap-3">
+            {previewUrl ? (
+              <img src={previewUrl} alt="Selected logo" className="team-badge team-badge--logo" style={{ width: 56, height: 56 }} />
+            ) : (
+              <TeamBadge name={name || '?'} logo={currentLogo} size={56} />
             )}
-          </Form.Group>
+            <div className="flex-grow-1">
+              <Form.Control
+                type="file"
+                accept={ACTIVITY_IMAGE_ACCEPT}
+                onChange={(e) => chooseFile((e.target as HTMLInputElement).files?.[0])}
+              />
+              <Form.Text muted>JPG, PNG or GIF, up to 2 MB. Without a logo the team's initials are shown.</Form.Text>
+            </div>
+          </div>
+          {editing?.team_logo && !logoFile && (
+            <Form.Check
+              className="mt-2"
+              id="team-remove-logo"
+              label="Remove logo (show initials)"
+              checked={removeLogo}
+              onChange={(e) => setRemoveLogo(e.target.checked)}
+            />
+          )}
         </Modal.Body>
         <Modal.Footer>
           <Button variant="outline-secondary" onClick={close} disabled={saving}>Cancel</Button>

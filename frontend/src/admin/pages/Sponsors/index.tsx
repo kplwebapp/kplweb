@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Button, Row, Col, Card, Badge, Alert, Spinner, Modal, Form } from 'react-bootstrap'
+import { Button, Row, Col, Card, Badge, Alert, Spinner, Modal, Form, FloatingLabel } from 'react-bootstrap'
 import PageHeader, { AdminSection } from '@/admin/components/common/PageHeader'
 import { adminContentApi, type Sponsor } from '@/services/api/contentApi'
 
@@ -129,16 +129,15 @@ export default function SponsorsPage() {
         </Modal.Header>
         <Form onSubmit={handleSave}>
           <Modal.Body>
-            <Form.Group className="mb-3">
-              <Form.Label>Name</Form.Label>
+            <FloatingLabel controlId="sponsor-name" label="Name" className="mb-3">
               <Form.Control
                 value={form.sponsor_name}
                 onChange={(e) => setForm({ ...form, sponsor_name: e.target.value })}
                 required
+                placeholder="Name"
               />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Tier</Form.Label>
+            </FloatingLabel>
+            <FloatingLabel controlId="sponsor-tier" label="Tier" className="mb-3">
               <Form.Select
                 value={form.tier}
                 onChange={(e) => setForm({ ...form, tier: e.target.value })}
@@ -149,22 +148,22 @@ export default function SponsorsPage() {
                 <option value="COMMUNITY">Community</option>
                 <option value="STANDARD">Standard</option>
               </Form.Select>
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Display Order</Form.Label>
+            </FloatingLabel>
+            <FloatingLabel controlId="sponsor-order" label="Display Order" className="mb-3">
               <Form.Control
                 type="number"
                 value={form.display_order}
                 onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) })}
+                placeholder="Display Order"
               />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Logo URL</Form.Label>
+            </FloatingLabel>
+            <FloatingLabel controlId="sponsor-logo" label="Logo URL" className="mb-3">
               <Form.Control
                 value={form.logo_url}
                 onChange={(e) => setForm({ ...form, logo_url: e.target.value })}
+                placeholder="Logo URL"
               />
-            </Form.Group>
+            </FloatingLabel>
             <Form.Check
               type="checkbox"
               label="Active (visible on public site)"

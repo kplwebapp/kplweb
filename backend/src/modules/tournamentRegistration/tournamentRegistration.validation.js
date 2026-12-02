@@ -18,4 +18,29 @@ const cricketRegistrationSchema = Joi.object({
     .messages({ 'any.required': 'T-shirt number is required' }),
 });
 
-module.exports = { slugParamsSchema, cricketRegistrationSchema };
+const paymentSubmitSchema = Joi.object({
+  payment_method: Joi.string()
+    .valid('ONLINE', 'UPI', 'BANK_TRANSFER', 'CARD', 'NETBANKING', 'WALLET')
+    .required(),
+  payment_reference: Joi.string().trim().max(200).allow('', null),
+  razorpay_order_id: Joi.string().trim().max(100).allow('', null),
+  razorpay_payment_id: Joi.string().trim().max(100).allow('', null),
+  razorpay_signature: Joi.string().trim().max(200).allow('', null),
+});
+
+const adminRegistrationParamsSchema = Joi.object({
+  id: Joi.number().integer().positive().required(),
+  registrationId: Joi.number().integer().positive().required(),
+});
+
+const adminNoteSchema = Joi.object({
+  note: Joi.string().trim().max(1000).allow('', null),
+});
+
+module.exports = {
+  slugParamsSchema,
+  cricketRegistrationSchema,
+  paymentSubmitSchema,
+  adminRegistrationParamsSchema,
+  adminNoteSchema,
+};

@@ -84,7 +84,7 @@ const getUserWithRoles = async (userId) => {
 };
 
 const register = async (body) => {
-  const { name, email, password, mobile, vibhaag, bloodGroup } = body;
+  const { name, email, password, mobile, gender, vibhaag, bloodGroup } = body;
   const dob = body.dob || body.dateOfBirth || null;
 
   const existing = await authRepository.findByEmail(email);
@@ -125,6 +125,7 @@ const register = async (body) => {
     email,
     passwordHash,
     mobile: mobile || null,
+    gender: gender || null,
     dob: dob || null,
     vibhaag: vibhaag || null,
     bloodGroup: bloodGroup || null,

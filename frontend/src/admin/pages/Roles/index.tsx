@@ -3,6 +3,7 @@ import {
   Alert,
   Badge,
   Button,
+  FloatingLabel,
   Form,
   Modal,
   Spinner,
@@ -237,12 +238,12 @@ export default function RolesPage() {
           </Modal.Header>
           <Modal.Body>
             {actionError && <Alert variant="danger">{actionError}</Alert>}
-            <Form.Group className="mb-3">
-              <Form.Label>Role name</Form.Label>
+            <FloatingLabel controlId="role-name" label="Role name" className="mb-3">
               <Form.Control
                 value={form.roleName}
                 required
                 maxLength={100}
+                placeholder="Role name"
                 onChange={(e) => {
                   const roleName = e.target.value
                   setForm((prev) => ({
@@ -252,29 +253,29 @@ export default function RolesPage() {
                   }))
                 }}
               />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Role code</Form.Label>
+            </FloatingLabel>
+            <FloatingLabel controlId="role-code" label="Role code" className="mb-3">
               <Form.Control
                 value={form.roleCode}
                 required
                 disabled={Boolean(editing)}
                 maxLength={50}
                 pattern="[A-Za-z][A-Za-z0-9_]{1,48}"
+                placeholder="Role code"
                 onChange={(e) => setForm((prev) => ({ ...prev, roleCode: e.target.value.toUpperCase() }))}
               />
-              <Form.Text muted>Used internally (e.g. AUCTION_OPERATOR). Cannot change after create.</Form.Text>
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Description</Form.Label>
+            </FloatingLabel>
+            <Form.Text muted className="d-block mb-3">Used internally (e.g. AUCTION_OPERATOR). Cannot change after create.</Form.Text>
+            <FloatingLabel controlId="role-description" label="Description" className="mb-3">
               <Form.Control
                 as="textarea"
-                rows={2}
+                style={{ height: '80px' }}
                 value={form.description}
                 maxLength={500}
+                placeholder="Description"
                 onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
               />
-            </Form.Group>
+            </FloatingLabel>
             <fieldset>
               <legend className="fs-6 fw-semibold">Admin panel areas</legend>
               <p className="small text-muted">Choose which sections this role can open in the admin panel.</p>

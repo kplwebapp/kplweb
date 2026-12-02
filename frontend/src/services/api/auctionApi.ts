@@ -487,7 +487,11 @@ export const auctionAdminApi = {
       team_id: teamId,
       amount,
     }),
-  sell: (id: number, lotId: number) => apiClient.post<ApiEnvelope<AuctionLot>>(`${base(id)}/live/sold`, { lot_id: lotId }),
+  sell: (id: number, lotId: number, teamId?: number) =>
+    apiClient.post<ApiEnvelope<AuctionLot>>(
+      `${base(id)}/live/sold`,
+      teamId ? { lot_id: lotId, team_id: teamId } : { lot_id: lotId },
+    ),
   unsold: (id: number, lotId: number) => apiClient.post<ApiEnvelope<AuctionLot>>(`${base(id)}/live/unsold`, { lot_id: lotId }),
   restartBidding: (id: number, lotId: number, reason: string) =>
     apiClient.post<ApiEnvelope<AuctionLot>>(`${base(id)}/live/restart-bidding`, { lot_id: lotId, reason }),

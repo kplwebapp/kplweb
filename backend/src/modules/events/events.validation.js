@@ -20,6 +20,14 @@ const manageListQuerySchema = Joi.object({
   archived: Joi.boolean().default(false),
 });
 
+const paymentFields = {
+  requires_payment: Joi.boolean().default(false),
+  registration_fee: Joi.number().precision(2).min(0).max(1000000).allow(null),
+  payment_upi_id: Joi.string().trim().max(100).allow('', null),
+  payment_account_name: Joi.string().trim().max(200).allow('', null),
+  payment_account_details: Joi.string().trim().max(2000).allow('', null),
+};
+
 const createEventSchema = Joi.object({
   kind: kind.required(),
   category_id: Joi.number().integer().positive().required(),
@@ -30,6 +38,7 @@ const createEventSchema = Joi.object({
   end_date: isoDate,
   venue: Joi.string().max(200).allow('', null),
   requires_auction: Joi.boolean().default(false),
+  ...paymentFields,
 });
 
 const updateEventSchema = Joi.object({
@@ -41,6 +50,11 @@ const updateEventSchema = Joi.object({
   end_date: isoDate,
   venue: Joi.string().max(200).allow('', null),
   requires_auction: Joi.boolean(),
+  requires_payment: Joi.boolean(),
+  registration_fee: Joi.number().precision(2).min(0).max(1000000).allow(null),
+  payment_upi_id: Joi.string().trim().max(100).allow('', null),
+  payment_account_name: Joi.string().trim().max(200).allow('', null),
+  payment_account_details: Joi.string().trim().max(2000).allow('', null),
 }).min(1);
 
 module.exports = { publicListQuerySchema, manageListQuerySchema, createEventSchema, updateEventSchema };

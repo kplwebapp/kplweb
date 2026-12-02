@@ -3,12 +3,18 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { Alert, Button, Card, Col, Container, FloatingLabel, Form, Row, Spinner } from 'react-bootstrap'
 import { useAuth } from '@/contexts/AuthContext'
 import { UNAUTHORIZED_EVENT } from '@/services/api/client'
-import { registrationApi, type CricketSkills, type RegistrationForm } from '@/services/api/registrationApi'
+import {
+  registrationApi,
+  type CricketSkills,
+  type RegistrationForm,
+  type TournamentRegistration,
+} from '@/services/api/registrationApi'
 import { CRICKET_SELECT_FIELDS } from '@/constants/cricketSkills'
 import { formatEventDateRange } from '@/utils/eventDate'
 import { loginPathFor } from '@/utils/authRedirect'
 import PageShell from '@/components/common/PageShell'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import PaymentSection from './PaymentSection'
 import './TournamentRegister.scss'
 
 type SkillsDraft = Record<keyof CricketSkills, string>
@@ -59,7 +65,7 @@ export default function TournamentRegister() {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [showErrors, setShowErrors] = useState(false)
-  const [saved, setSaved] = useState<{ created: boolean } | null>(null)
+  const [saved, setSaved] = useState<{ created: boolean; needsPayment: boolean } | null>(null)
 
   useEffect(() => {
     const expired = () => {
@@ -110,7 +116,7 @@ export default function TournamentRegister() {
     )
   }
 
-  const { tournament, personal, registration, is_open: isOpen } = form
+  const { tournament, personal, is_open: isOpen } = form
   const meta = [formatEventDateRange(tournament.event_date, tournament.end_date), tournament.venue]
     .filter(Boolean)
     .join(' · ')
@@ -137,8 +143,11 @@ export default function TournamentRegister() {
     setSaveError('')
     try {
       const res = await registrationApi.register(slug, { ...draft, tshirt_number: Number(draft.tshirt_number) })
-      setSaved({ created: res.data.created })
       setLoaded({ slug, error: '', form: { ...form, skills: res.data.skills, registration: res.data.registration } })
+      setSaved({ created: res.data.created, needsPayment: Boolean(res.data.needs_payment) })
+      if (res.data.needs_payment) {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Registration failed. Please try again.')
     } finally {
@@ -146,7 +155,25 @@ export default function TournamentRegister() {
     }
   }
 
-  if (saved) {
+  const registration = form.registration
+  const awaitingPayment =
+    Boolean(registration?.payment_required) &&
+    (registration?.payment_status === 'AWAITING_PAYMENT' || saved?.needsPayment)
+  const paymentSubmitted = registration?.payment_status === 'PAYMENT_SUBMITTED'
+  const registrationConfirmed =
+    registration?.status === 'CONFIRMED' || registration?.status === 'REGISTERED'
+
+  const handlePaid = (next: TournamentRegistration) => {
+    setLoaded({
+      slug,
+      error: '',
+      form: { ...form, registration: next },
+    })
+    setSaved(null)
+    navigate(`/tournaments/${slug}/payment-success`, { replace: true })
+  }
+
+  if (saved && !saved.needsPayment && !awaitingPayment) {
     return (
       <Container as="section" className="tournament-register py-5">
         <Card className="border-0 shadow-sm text-center tournament-register__done">
@@ -182,13 +209,29 @@ export default function TournamentRegister() {
       </div>
 
       {registration && (
-        <Alert variant="success">
+        <Alert variant={registration.workflow_status === 'REJECTED' ? 'danger' : registrationConfirmed ? 'success' : paymentSubmitted ? 'info' : 'success'}>
           You registered for this tournament on <strong>{formatDate(registration.registered_at)}</strong>.
-          {isOpen && ' You can update your cricketing details below.'}
+          {registration.workflow_status === 'APPROVED' || registrationConfirmed ? ' Your registration is approved.' : ''}
+          {registration.workflow_status === 'REJECTED' && ` Your registration was not approved.${registration.status_reason ? ` ${registration.status_reason}` : ''}`}
+          {registration.workflow_status === 'INFO_REQUIRED' && ` The organiser needs additional information.${registration.status_reason ? ` ${registration.status_reason}` : ''}`}
+          {registration.workflow_status === 'WAITLISTED' && ' You are on the waiting list.'}
+          {registration.workflow_status === 'UNDER_REVIEW' && ' Your registration is under review.'}
+          {!registration.workflow_status && paymentSubmitted && !registrationConfirmed && ' Payment submitted — awaiting organiser verification.'}
+          {!registration.workflow_status && registration.status === 'PENDING_APPROVAL' && !paymentSubmitted && !awaitingPayment && ' Awaiting organiser confirmation.'}
+          {isOpen && !awaitingPayment && registration.workflow_status !== 'REJECTED' && ' You can update your cricketing details below.'}
         </Alert>
       )}
       {!isOpen && (
         <Alert variant="warning">Registration is closed because this tournament has already started.</Alert>
+      )}
+
+      {awaitingPayment && registration && (
+        <Card className="border-0 shadow-sm mb-4">
+          <Card.Body className="p-4">
+            <h5 className="mb-3">Payment</h5>
+            <PaymentSection slug={slug} form={form} registration={registration} onPaid={handlePaid} />
+          </Card.Body>
+        </Card>
       )}
 
       <Form noValidate onSubmit={handleSubmit}>
@@ -219,28 +262,34 @@ export default function TournamentRegister() {
             <h5 className="mb-3">Cricketing Skills</h5>
             <fieldset disabled={!isOpen || saving}>
               <Row className="g-3">
-                {CRICKET_SELECT_FIELDS.map((field) => (
-                  <Col md={4} key={field.key}>
-                    <FloatingLabel controlId={`reg-${field.key}`} label={`${field.label} *`}>
-                      <Form.Select
-                        value={draft[field.key]}
-                        onChange={(e) => setField(field.key, e.target.value)}
-                        isInvalid={missing(field.key)}
-                        required
-                      >
-                        <option value="">Select…</option>
-                        {field.options.map((option) => (
-                          <option key={option} value={option}>{option}</option>
-                        ))}
-                      </Form.Select>
-                      <Form.Control.Feedback type="invalid">
-                        {field.key === 'is_wicketkeeper'
-                          ? 'Please select Yes or No.'
-                          : `Please select ${field.label.toLowerCase()}.`}
-                      </Form.Control.Feedback>
-                    </FloatingLabel>
-                  </Col>
-                ))}
+                {CRICKET_SELECT_FIELDS.map((field) => {
+                  const invalid = missing(field.key)
+                  return (
+                    <Col md={4} key={field.key}>
+                      {/* Feedback must sit outside FloatingLabel — Bootstrap does not support it inside. */}
+                      <FloatingLabel controlId={`reg-${field.key}`} label={`${field.label} *`}>
+                        <Form.Select
+                          value={draft[field.key]}
+                          onChange={(e) => setField(field.key, e.target.value)}
+                          isInvalid={invalid}
+                          required
+                        >
+                          <option value="">Select…</option>
+                          {field.options.map((option) => (
+                            <option key={option} value={option}>{option}</option>
+                          ))}
+                        </Form.Select>
+                      </FloatingLabel>
+                      {invalid && (
+                        <div className="invalid-feedback d-block">
+                          {field.key === 'is_wicketkeeper'
+                            ? 'Please select Yes or No.'
+                            : `Please select ${field.label.toLowerCase()}.`}
+                        </div>
+                      )}
+                    </Col>
+                  )
+                })}
                 <Col md={4}>
                   <FloatingLabel controlId="reg-tshirt_number" label="T-shirt Number *">
                     <Form.Control
@@ -255,8 +304,10 @@ export default function TournamentRegister() {
                       isInvalid={missing('tshirt_number')}
                       required
                     />
-                    <Form.Control.Feedback type="invalid">Please enter your t-shirt number.</Form.Control.Feedback>
                   </FloatingLabel>
+                  {missing('tshirt_number') && (
+                    <div className="invalid-feedback d-block">Please enter your t-shirt number.</div>
+                  )}
                 </Col>
               </Row>
             </fieldset>

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Alert, Button, Card, CloseButton, Form } from 'react-bootstrap'
+import { Alert, Button, Card, CloseButton, FloatingLabel, Form } from 'react-bootstrap'
 import { tournamentAdminApi } from '@/services/api/tournamentApi'
 import { parseYoutubeId } from '@/utils/youtube'
 
@@ -69,28 +69,27 @@ export default function VideoLinksCard({ tournamentId, disabled, onBusyChange, o
             <div key={row.id} className="video-link-row mb-2">
               <span className="video-link-row__number">{index + 1}</span>
               <div className="flex-grow-1">
-                <Form.Control
-                  size="sm"
-                  type="url"
-                  placeholder="https://www.youtube.com/watch?v=…"
-                  aria-label={`YouTube link ${index + 1}`}
-                  value={row.url}
-                  isInvalid={isInvalid(row)}
-                  disabled={blocked}
-                  onChange={(e) => update(row.id, { url: e.target.value })}
-                />
-                <Form.Control.Feedback type="invalid">Not a YouTube video link.</Form.Control.Feedback>
-                {row.url.trim() && (
+                <FloatingLabel controlId={`video-url-${row.id}`} label={`YouTube link ${index + 1}`}>
                   <Form.Control
-                    size="sm"
-                    className="mt-1"
-                    placeholder="Caption (optional)"
-                    aria-label={`Caption for link ${index + 1}`}
-                    value={row.caption}
-                    maxLength={300}
+                    type="url"
+                    placeholder={`YouTube link ${index + 1}`}
+                    value={row.url}
+                    isInvalid={isInvalid(row)}
                     disabled={blocked}
-                    onChange={(e) => update(row.id, { caption: e.target.value })}
+                    onChange={(e) => update(row.id, { url: e.target.value })}
                   />
+                </FloatingLabel>
+                {isInvalid(row) && <div className="invalid-feedback d-block">Not a YouTube video link.</div>}
+                {row.url.trim() && (
+                  <FloatingLabel controlId={`video-caption-${row.id}`} label="Caption (optional)" className="mt-2">
+                    <Form.Control
+                      placeholder="Caption (optional)"
+                      value={row.caption}
+                      maxLength={300}
+                      disabled={blocked}
+                      onChange={(e) => update(row.id, { caption: e.target.value })}
+                    />
+                  </FloatingLabel>
                 )}
               </div>
               <CloseButton aria-label={`Remove row ${index + 1}`} disabled={blocked} onClick={() => removeRow(row.id)} />

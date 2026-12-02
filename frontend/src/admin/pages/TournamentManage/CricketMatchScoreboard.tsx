@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { Alert, Badge, Button, Col, Form, Nav, Row, Table } from 'react-bootstrap'
+import { Alert, Badge, Button, Col, FloatingLabel, Form, Nav, Row, Table } from 'react-bootstrap'
 import type {
   CricketInningsScore,
   CricketScoreboardData,
@@ -25,6 +25,9 @@ type Props = {
 }
 
 type BoardTab = 'live' | 'full'
+
+const BATTING_LABEL = { runs: 'Runs', balls: 'Balls', fours: 'Fours', sixes: 'Sixes' } as const
+const BOWLING_LABEL = { overs: 'Overs', maidens: 'Maidens', runs: 'Runs', wickets: 'Wickets' } as const
 
 function updateInnings(
   board: CricketScoreboardData,
@@ -196,37 +199,40 @@ export default function CricketScoreboard({ tournamentId, match, onBack, onSaved
       )}
 
       <Row className="g-3 mb-3">
-        <Form.Group as={Col} md={3} controlId="sb-status">
-          <Form.Label>Match status</Form.Label>
-          <Form.Select value={status} onChange={(e) => setStatus(e.target.value as MatchStatus)}>
-            <option value="SCHEDULED">Scheduled</option>
-            <option value="LIVE">Live</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="NO_RESULT">No result</option>
-          </Form.Select>
-        </Form.Group>
-        <Form.Group as={Col} md={3} controlId="sb-result">
-          <Form.Label>Result</Form.Label>
-          <Form.Select
-            value={result}
-            disabled={status !== 'COMPLETED'}
-            onChange={(e) => setResult(e.target.value as MatchResult | '')}
-          >
-            <option value="">—</option>
-            <option value="TEAM1">{match.team1_name} won</option>
-            <option value="TEAM2">{match.team2_name} won</option>
-            <option value="TIE">Draw / tie</option>
-          </Form.Select>
-        </Form.Group>
-        <Form.Group as={Col} md={6} controlId="sb-summary">
-          <Form.Label>Summary</Form.Label>
-          <Form.Control
-            value={summary}
-            maxLength={300}
-            placeholder="e.g. Won by 24 runs"
-            onChange={(e) => setSummary(e.target.value)}
-          />
-        </Form.Group>
+        <Col md={3}>
+          <FloatingLabel controlId="sb-status" label="Match status">
+            <Form.Select value={status} onChange={(e) => setStatus(e.target.value as MatchStatus)}>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="LIVE">Live</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="NO_RESULT">No result</option>
+            </Form.Select>
+          </FloatingLabel>
+        </Col>
+        <Col md={3}>
+          <FloatingLabel controlId="sb-result" label="Result">
+            <Form.Select
+              value={result}
+              disabled={status !== 'COMPLETED'}
+              onChange={(e) => setResult(e.target.value as MatchResult | '')}
+            >
+              <option value="">—</option>
+              <option value="TEAM1">{match.team1_name} won</option>
+              <option value="TEAM2">{match.team2_name} won</option>
+              <option value="TIE">Draw / tie</option>
+            </Form.Select>
+          </FloatingLabel>
+        </Col>
+        <Col md={6}>
+          <FloatingLabel controlId="sb-summary" label="Summary">
+            <Form.Control
+              value={summary}
+              maxLength={300}
+              placeholder="e.g. Won by 24 runs"
+              onChange={(e) => setSummary(e.target.value)}
+            />
+          </FloatingLabel>
+        </Col>
       </Row>
 
       <Nav variant="pills" activeKey={tab} onSelect={(k) => k && setTab(k as BoardTab)} className="mb-3 gap-2">
@@ -258,51 +264,62 @@ export default function CricketScoreboard({ tournamentId, match, onBack, onSaved
             <strong>{battingName}</strong> batting · <span className="text-muted">{bowlingName} bowling</span>
           </div>
           <Row className="g-3 mb-3">
-            <Form.Group as={Col} xs={4} controlId="live-runs">
-              <Form.Label>Runs</Form.Label>
-              <Form.Control
-                type="number"
-                min={0}
-                value={inn.runs}
-                onChange={(e) => setInn({ runs: Number(e.target.value) || 0, status: 'IN_PROGRESS' })}
-              />
-            </Form.Group>
-            <Form.Group as={Col} xs={4} controlId="live-wkts">
-              <Form.Label>Wickets</Form.Label>
-              <Form.Control
-                type="number"
-                min={0}
-                max={10}
-                value={inn.wickets}
-                onChange={(e) => setInn({ wickets: Number(e.target.value) || 0 })}
-              />
-            </Form.Group>
-            <Form.Group as={Col} xs={4} controlId="live-overs">
-              <Form.Label>Overs</Form.Label>
-              <Form.Control
-                type="number"
-                min={0}
-                step={0.1}
-                value={inn.overs}
-                onChange={(e) => setInn({ overs: Number(e.target.value) || 0 })}
-              />
-            </Form.Group>
-          </Row>
-          <Row className="g-2">
-            {(['wides', 'noballs', 'byes', 'legbyes'] as const).map((key) => (
-              <Form.Group as={Col} xs={6} md={3} key={key} controlId={`ex-${key}`}>
-                <Form.Label className="text-capitalize">{key}</Form.Label>
+            <Col xs={4}>
+              <FloatingLabel controlId="live-runs" label="Runs">
                 <Form.Control
                   type="number"
                   min={0}
-                  value={inn.extras[key]}
-                  onChange={(e) => {
-                    const next = { ...inn.extras, [key]: Number(e.target.value) || 0 }
-                    next.total = next.wides + next.noballs + next.byes + next.legbyes
-                    setInn({ extras: next })
-                  }}
+                  placeholder="Runs"
+                  value={inn.runs}
+                  onChange={(e) => setInn({ runs: Number(e.target.value) || 0, status: 'IN_PROGRESS' })}
                 />
-              </Form.Group>
+              </FloatingLabel>
+            </Col>
+            <Col xs={4}>
+              <FloatingLabel controlId="live-wkts" label="Wickets">
+                <Form.Control
+                  type="number"
+                  min={0}
+                  max={10}
+                  placeholder="Wickets"
+                  value={inn.wickets}
+                  onChange={(e) => setInn({ wickets: Number(e.target.value) || 0 })}
+                />
+              </FloatingLabel>
+            </Col>
+            <Col xs={4}>
+              <FloatingLabel controlId="live-overs" label="Overs">
+                <Form.Control
+                  type="number"
+                  min={0}
+                  step={0.1}
+                  placeholder="Overs"
+                  value={inn.overs}
+                  onChange={(e) => setInn({ overs: Number(e.target.value) || 0 })}
+                />
+              </FloatingLabel>
+            </Col>
+          </Row>
+          <Row className="g-2">
+            {(['wides', 'noballs', 'byes', 'legbyes'] as const).map((key) => (
+              <Col xs={6} md={3} key={key}>
+                <FloatingLabel
+                  controlId={`ex-${key}`}
+                  label={key === 'noballs' ? 'No balls' : key === 'legbyes' ? 'Leg byes' : key.charAt(0).toUpperCase() + key.slice(1)}
+                >
+                  <Form.Control
+                    type="number"
+                    min={0}
+                    placeholder={key}
+                    value={inn.extras[key]}
+                    onChange={(e) => {
+                      const next = { ...inn.extras, [key]: Number(e.target.value) || 0 }
+                      next.total = next.wides + next.noballs + next.byes + next.legbyes
+                      setInn({ extras: next })
+                    }}
+                  />
+                </FloatingLabel>
+              </Col>
             ))}
           </Row>
           <p className="text-muted small mt-3 mb-0">
@@ -332,45 +349,49 @@ export default function CricketScoreboard({ tournamentId, match, onBack, onSaved
               {inn.batting.map((row, idx) => (
                 <tr key={idx}>
                   <td>
-                    <Form.Control
-                      size="sm"
-                      value={row.name}
-                      placeholder="Name"
-                      onChange={(e) => {
-                        const batting = inn.batting.map((r, i) =>
-                          i === idx ? { ...r, name: e.target.value } : r,
-                        )
-                        setInn({ batting })
-                      }}
-                    />
-                  </td>
-                  <td>
-                    <Form.Control
-                      size="sm"
-                      value={row.dismissal}
-                      onChange={(e) => {
-                        const batting = inn.batting.map((r, i) =>
-                          i === idx ? { ...r, dismissal: e.target.value } : r,
-                        )
-                        setInn({ batting })
-                      }}
-                    />
-                  </td>
-                  {(['runs', 'balls', 'fours', 'sixes'] as const).map((field) => (
-                    <td key={field}>
+                    <FloatingLabel controlId={`bat-${idx}-name`} label="Batter">
                       <Form.Control
-                        size="sm"
-                        type="number"
-                        min={0}
-                        className="text-end"
-                        value={row[field]}
+                        value={row.name}
+                        placeholder="Batter"
                         onChange={(e) => {
                           const batting = inn.batting.map((r, i) =>
-                            i === idx ? { ...r, [field]: Number(e.target.value) || 0 } : r,
+                            i === idx ? { ...r, name: e.target.value } : r,
                           )
                           setInn({ batting })
                         }}
                       />
+                    </FloatingLabel>
+                  </td>
+                  <td>
+                    <FloatingLabel controlId={`bat-${idx}-dismissal`} label="Dismissal">
+                      <Form.Control
+                        value={row.dismissal}
+                        placeholder="Dismissal"
+                        onChange={(e) => {
+                          const batting = inn.batting.map((r, i) =>
+                            i === idx ? { ...r, dismissal: e.target.value } : r,
+                          )
+                          setInn({ batting })
+                        }}
+                      />
+                    </FloatingLabel>
+                  </td>
+                  {(['runs', 'balls', 'fours', 'sixes'] as const).map((field) => (
+                    <td key={field}>
+                      <FloatingLabel controlId={`bat-${idx}-${field}`} label={BATTING_LABEL[field]}>
+                        <Form.Control
+                          type="number"
+                          min={0}
+                          placeholder={BATTING_LABEL[field]}
+                          value={row[field]}
+                          onChange={(e) => {
+                            const batting = inn.batting.map((r, i) =>
+                              i === idx ? { ...r, [field]: Number(e.target.value) || 0 } : r,
+                            )
+                            setInn({ batting })
+                          }}
+                        />
+                      </FloatingLabel>
                     </td>
                   ))}
                   <td className="text-end">
@@ -407,34 +428,36 @@ export default function CricketScoreboard({ tournamentId, match, onBack, onSaved
               {inn.bowling.map((row, idx) => (
                 <tr key={idx}>
                   <td>
-                    <Form.Control
-                      size="sm"
-                      value={row.name}
-                      placeholder="Name"
-                      onChange={(e) => {
-                        const bowling = inn.bowling.map((r, i) =>
-                          i === idx ? { ...r, name: e.target.value } : r,
-                        )
-                        setInn({ bowling })
-                      }}
-                    />
-                  </td>
-                  {(['overs', 'maidens', 'runs', 'wickets'] as const).map((field) => (
-                    <td key={field}>
+                    <FloatingLabel controlId={`bowl-${idx}-name`} label="Bowler">
                       <Form.Control
-                        size="sm"
-                        type="number"
-                        min={0}
-                        step={field === 'overs' ? 0.1 : 1}
-                        className="text-end"
-                        value={row[field]}
+                        value={row.name}
+                        placeholder="Bowler"
                         onChange={(e) => {
                           const bowling = inn.bowling.map((r, i) =>
-                            i === idx ? { ...r, [field]: Number(e.target.value) || 0 } : r,
+                            i === idx ? { ...r, name: e.target.value } : r,
                           )
                           setInn({ bowling })
                         }}
                       />
+                    </FloatingLabel>
+                  </td>
+                  {(['overs', 'maidens', 'runs', 'wickets'] as const).map((field) => (
+                    <td key={field}>
+                      <FloatingLabel controlId={`bowl-${idx}-${field}`} label={BOWLING_LABEL[field]}>
+                        <Form.Control
+                          type="number"
+                          min={0}
+                          step={field === 'overs' ? 0.1 : 1}
+                          placeholder={BOWLING_LABEL[field]}
+                          value={row[field]}
+                          onChange={(e) => {
+                            const bowling = inn.bowling.map((r, i) =>
+                              i === idx ? { ...r, [field]: Number(e.target.value) || 0 } : r,
+                            )
+                            setInn({ bowling })
+                          }}
+                        />
+                      </FloatingLabel>
                     </td>
                   ))}
                   <td className="text-end">
@@ -455,8 +478,7 @@ export default function CricketScoreboard({ tournamentId, match, onBack, onSaved
             Add bowler
           </Button>
 
-          <Form.Group controlId="fow">
-            <Form.Label>Fall of wickets (comma-separated)</Form.Label>
+          <FloatingLabel controlId="fow" label="Fall of wickets (comma-separated)">
             <Form.Control
               value={inn.fall_of_wickets.join(', ')}
               placeholder="e.g. 12/1, 45/2, 88/3"
@@ -469,7 +491,7 @@ export default function CricketScoreboard({ tournamentId, match, onBack, onSaved
                 })
               }
             />
-          </Form.Group>
+          </FloatingLabel>
         </div>
       )}
     </div>

@@ -1,0 +1,138 @@
+.tournament-scores {
+  &__match-card {
+    height: 100%;
+    border: 0;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    border-radius: 1rem;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, rgba(110, 168, 255, 0.08), transparent 42%),
+      var(--surface, #fff);
+  }
+
+  &__vs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0.5rem 0 1rem;
+  }
+
+  &__side {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+  }
+
+  &__team-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  &__divider {
+    flex: 0 0 auto;
+    color: var(--muted, #6b7280);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+  }
+
+  &__meta {
+    color: var(--muted, #6b7280);
+    font-size: 0.85rem;
+  }
+
+  &__section-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--section-title-text-color, inherit);
+  }
+
+  &__scorecard-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background:
+      linear-gradient(135deg, rgba(0, 0, 102, 0.06), rgba(110, 168, 255, 0.12)),
+      var(--surface, #fff);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  &__scorecard-teams {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  &__accordion {
+    .accordion-item {
+      border: 0;
+      border-radius: 1rem !important;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .accordion-button {
+      font-weight: 700;
+      gap: 0.75rem;
+      background: var(--surface, #fff);
+
+      &:not(.collapsed) {
+        background: rgba(110, 168, 255, 0.12);
+        color: inherit;
+        box-shadow: none;
+      }
+
+      &:focus {
+        box-shadow: 0 0 0 0.2rem rgba(110, 168, 255, 0.25);
+      }
+    }
+
+    .accordion-body {
+      background: var(--bg, #f8fafc);
+    }
+  }
+
+  &__table {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+
+    th {
+      white-space: nowrap;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted, #6b7280);
+    }
+
+    td,
+    th {
+      vertical-align: middle;
+    }
+  }
+
+  &__innings-total {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+}

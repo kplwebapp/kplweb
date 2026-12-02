@@ -4,6 +4,8 @@ backend/node_modules
 shared/node_modules
 frontend/.vite
 frontend/.tmp
+admin/.vite
+admin/.tmp
 dist
 build
 .env

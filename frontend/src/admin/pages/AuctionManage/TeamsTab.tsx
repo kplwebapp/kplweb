@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Button, Card, Form, Spinner, Table } from 'react-bootstrap'
+import { Alert, Button, Card, FloatingLabel, Form, Spinner, Table } from 'react-bootstrap'
 import { teamsPath } from '@/admin/config/sidebar'
 import { useReloadable } from '@/admin/hooks/useReloadable'
 import TeamBadge from '@/components/tournament/TeamBadge'
@@ -107,14 +107,18 @@ export default function TeamsTab({ detail, auctionId, run }: TabProps) {
                       </label>
                     </td>
                     <td>
-                      <Form.Control size="sm" type="number" min={current?.spent ?? 0} step={1} value={r.budget}
-                        aria-label={`${t.team_name} budget`} disabled={!editable || !r.selected}
-                        onChange={(e) => set(t.team_id, { budget: e.target.value })} />
+                      <FloatingLabel controlId={`team-budget-${t.team_id}`} label="Budget">
+                        <Form.Control type="number" min={current?.spent ?? 0} step={1} value={r.budget} placeholder="Budget"
+                          aria-label={`${t.team_name} budget`} disabled={!editable || !r.selected}
+                          onChange={(e) => set(t.team_id, { budget: e.target.value })} />
+                      </FloatingLabel>
                     </td>
                     <td>
-                      <Form.Control size="sm" type="number" min={Math.max(1, current?.players_bought ?? 0)} step={1}
-                        value={r.max_players} aria-label={`${t.team_name} squad size`} disabled={!editable || !r.selected}
-                        onChange={(e) => set(t.team_id, { max_players: e.target.value })} />
+                      <FloatingLabel controlId={`team-squad-${t.team_id}`} label="Squad size">
+                        <Form.Control type="number" min={Math.max(1, current?.players_bought ?? 0)} step={1}
+                          value={r.max_players} placeholder="Squad size" aria-label={`${t.team_name} squad size`} disabled={!editable || !r.selected}
+                          onChange={(e) => set(t.team_id, { max_players: e.target.value })} />
+                      </FloatingLabel>
                     </td>
                     <td className="text-end">{current ? formatPoints(current.spent) : '—'}</td>
                     <td className="text-end">{current ? current.players_bought : '—'}</td>

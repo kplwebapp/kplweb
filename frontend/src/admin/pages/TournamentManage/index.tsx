@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Alert, Badge, Nav, Spinner } from 'react-bootstrap'
+import { Alert, Nav, Spinner } from 'react-bootstrap'
 import PageHeader, { AdminSection } from '@/admin/components/common/PageHeader'
 import { ADMIN_BASE, categoryPath } from '@/admin/config/sidebar'
 import { adminActivitiesApi, type Activity } from '@/services/api/activitiesApi'
@@ -84,12 +84,9 @@ export default function TournamentManagePage() {
         description={meta}
         actions={
           <div className="d-flex gap-2 align-items-center">
-            {tournament.is_archived && <Badge bg="secondary">Archived</Badge>}
-            {!tournament.is_archived && (
-              <a href={`/tournaments/${tournament.slug}`} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-primary">
-                View on website ↗
-              </a>
-            )}
+            <a href={`/tournaments/${tournament.slug}`} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-primary">
+              View on website ↗
+            </a>
             {backLink}
           </div>
         }

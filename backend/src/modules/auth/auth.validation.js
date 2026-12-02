@@ -1,5 +1,5 @@
 const Joi = require('joi');
-const { VIBHAAG_OPTIONS, BLOOD_GROUP_OPTIONS } = require('../profile/profile.constants');
+const { VIBHAAG_OPTIONS, BLOOD_GROUP_OPTIONS, GENDER_OPTIONS } = require('../profile/profile.constants');
 
 const emailField = Joi.string().email({ tlds: { allow: false } }).required();
 
@@ -13,6 +13,7 @@ const registerSchema = Joi.object({
   mobile: Joi.string().pattern(/^[0-9+\-\s()]{7,15}$/).required(),
   dob: Joi.alternatives().try(Joi.date().iso(), Joi.string().allow('')),
   dateOfBirth: Joi.alternatives().try(Joi.date().iso(), Joi.string()).required(),
+  gender: Joi.string().valid(...GENDER_OPTIONS).required(),
   vibhaag: Joi.string().valid(...VIBHAAG_OPTIONS).required(),
   bloodGroup: Joi.string().valid(...BLOOD_GROUP_OPTIONS).required(),
 });

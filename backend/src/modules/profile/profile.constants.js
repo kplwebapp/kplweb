@@ -11,4 +11,6 @@ const VIBHAAG_OPTIONS = [
 
 const BLOOD_GROUP_OPTIONS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
-module.exports = { VIBHAAG_OPTIONS, BLOOD_GROUP_OPTIONS };
+const GENDER_OPTIONS = ['Male', 'Female', 'Other'];
+
+module.exports = { VIBHAAG_OPTIONS, BLOOD_GROUP_OPTIONS, GENDER_OPTIONS };

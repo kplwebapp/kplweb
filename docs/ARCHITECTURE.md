@@ -6,8 +6,8 @@
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                              CLIENTS                                     │
 │  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────────┐ │
-│  │ Public Website   │  │ Admin (/admin)   │  │ Future Mobile App      │ │
-│  │ frontend:5173    │  │ frontend:5173    │  │ (REST API consumer)    │ │
+│  │ Public Website   │  │ Administration   │  │ Mobile App             │ │
+│  │ frontend:5173    │  │ admin:5174       │  │ mobile/                │ │
 │  └────────┬─────────┘  └────────┬─────────┘  └──────────┬───────────┘ │
 └───────────┼─────────────────────┼─────────────────────────┼─────────────┘
             │                     │                         │
@@ -38,7 +38,8 @@
 
 | Package | Purpose | Port |
 |---------|---------|------|
-| `@kpl/frontend` | Public site + admin panel at `/admin` | 5173 |
+| `@kpl/frontend` | Public site and tournament desk at `/admin` | 5173 |
+| `@kpl/admin` | Administration Portal | 5174 |
 | `@kpl/backend` | REST API, auth, business logic | 3001 |
 | `@kpl/shared` | Roles, permissions, API route constants | — |
 
@@ -129,18 +130,21 @@ frontend/src/
 
 **State management:** Context API for auth. Redux Toolkit can be added for live scoring state if needed.
 
-## 7. Admin Architecture
+## 7. Administration
+
+The Administration Portal (`admin/`) is a required application. It signs in through `POST /api/auth/admin/login` and calls `/api/v1/admin/*` for organizations, competition seasons, registration decisions, and dashboard counts. Those writes are permission-checked, scoped to the caller's organizations, validated, audited, and stored in PostgreSQL.
+
+Platform roles `SUPER_ADMIN` and `ADMIN` can see every organization. `ORGANIZATION_ADMIN` can see only organizations where that user is a member, and that role does not grant platform administration.
+
+The website tournament desk remains at `frontend/src/admin` for auctions, fixtures, and scoring until those modules move into the portal. See [ROADMAP.md](./ROADMAP.md).
 
 ```
 admin/src/
-├── config/sidebar.ts     # Navigation + permission mapping
-├── layouts/              # DashboardLayout (sidebar + outlet)
-├── components/           # ProtectedRoute, ModulePage
-├── pages/                # Feature pages (extend per module)
-└── services/             # API layer (mirror frontend)
+├── layout/AdminShell.tsx   # Sidebar, selectors, search, theme
+├── pages/                   # Dashboard, organizations, seasons, registrations
+├── api.ts                   # Shared API client and session
+└── styles.css               # KPL light and dark theme
 ```
-
-Protected routes check `accessToken` in localStorage. Production should add token refresh and role-based sidebar filtering.
 
 ## 8. Scalability Considerations
 

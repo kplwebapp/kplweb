@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Alert, Badge, Button, Card, Col, Dropdown, Form, ListGroup, Row, Spinner } from 'react-bootstrap'
+import { Alert, Badge, Button, Card, Col, Dropdown, FloatingLabel, Form, ListGroup, Row, Spinner } from 'react-bootstrap'
 import TeamBadge from '@/components/tournament/TeamBadge'
 import {
   auctionAdminApi,
@@ -101,7 +101,6 @@ function LiveDesk({
               detail={detail}
               auctionId={auctionId}
               run={run}
-              ask={ask}
               current={current}
               mode={board.current_mode}
               activeCategory={active}
@@ -121,6 +120,7 @@ function LiveDesk({
           detail={detail}
           auctionId={auctionId}
           run={run}
+          ask={ask}
           current={current}
           mode={board.current_mode}
           teams={board.teams}
@@ -250,11 +250,10 @@ function LivePlayerPanel({
   detail,
   auctionId,
   run,
-  ask,
   current,
   mode,
   activeCategory,
-}: TabProps & {
+}: Omit<TabProps, 'ask'> & {
   current: Current
   mode: AuctionDetail['live_board']['current_mode']
   activeCategory: LiveBoardCategory | null
@@ -264,28 +263,6 @@ function LivePlayerPanel({
   const highest = current.bids[0] ?? null
   const [busy, setBusy] = useState(false)
   const isIcon = mode === 'icon'
-
-  const act = async (action: () => Promise<unknown>, message: string) => {
-    setBusy(true)
-    const ok = await run(action, message)
-    setBusy(false)
-    return ok
-  }
-
-  const sell = () =>
-    highest &&
-    ask({
-      title: `Sell ${current.player_name}?`,
-      body: (
-        <>
-          Sold to <strong>{highest.team_name}</strong> for <strong>{formatPoints(highest.amount)}</strong>.
-        </>
-      ),
-      confirmLabel: 'Sold',
-      variant: 'success',
-      onConfirm: () =>
-        run(() => auctionAdminApi.sell(auctionId, current.lot_id), `${current.player_name} sold to ${highest.team_name}.`),
-    })
 
   return (
     <Card className="border-0 shadow-sm h-100">
@@ -326,27 +303,28 @@ function LivePlayerPanel({
                 </strong>
               </Col>
             </Row>
-            {!isIcon && canOperate && (
+            {!isIcon && canOperate && !highest && (
               <div className="d-flex flex-wrap gap-2 mt-3">
-                {highest ? (
-                  <Button variant="success" disabled={busy} onClick={sell}>
-                    Sold to {highest.team_name} · {formatPoints(highest.amount)}
-                  </Button>
-                ) : (
-                  <Button
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={() =>
-                      void act(
-                        () => auctionAdminApi.unsold(auctionId, current.lot_id),
-                        `${current.player_name} unsold.`,
-                      )
-                    }
-                  >
-                    Unsold
-                  </Button>
-                )}
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    setBusy(true)
+                    void run(
+                      () => auctionAdminApi.unsold(auctionId, current.lot_id),
+                      `${current.player_name} unsold.`,
+                    ).finally(() => setBusy(false))
+                  }}
+                >
+                  Unsold
+                </Button>
               </div>
+            )}
+            {!isIcon && (
+              <p className="small text-muted mb-0 mt-3">
+                Each team may bid once for this player. Use <strong>Sold</strong> on a team card after their bid to
+                add the player to that team. Teams that already bought in this round stay disabled until the next round.
+              </p>
             )}
           </Col>
           <Col sm={4} className="text-center">
@@ -362,6 +340,7 @@ function TeamBidsSection({
   detail,
   auctionId,
   run,
+  ask,
   current,
   mode,
   teams,
@@ -369,6 +348,7 @@ function TeamBidsSection({
   detail: AuctionDetail
   auctionId: number
   run: TabProps['run']
+  ask: TabProps['ask']
   current: Current
   mode: AuctionDetail['live_board']['current_mode']
   teams: LiveBoardTeam[]
@@ -394,9 +374,11 @@ function TeamBidsSection({
             <Col key={team.team_id}>
               <TeamBidCard
                 team={team}
+                playerName={current.player_name}
                 isIcon={isIcon}
                 disabled={!canOperate || busy}
                 minimum={current.next_min_bid}
+                step={Math.max(1, detail.auction.min_bid_increment || 500)}
                 onBid={(amount) =>
                   act(
                     () => auctionAdminApi.bid(auctionId, current.lot_id, team.team_id, amount),
@@ -408,6 +390,24 @@ function TeamBidsSection({
                     () => auctionAdminApi.assignPlayer(auctionId, current.lot_id, team.team_id, amount),
                     `${current.player_name} assigned to ${team.team_name}.`,
                   )
+                }
+                onSell={() =>
+                  ask({
+                    title: `Sell ${current.player_name} to ${team.team_name}?`,
+                    body: (
+                      <>
+                        Sold to <strong>{team.team_name}</strong> for{' '}
+                        <strong>{formatPoints(team.bid_amount ?? 0)}</strong>.
+                      </>
+                    ),
+                    confirmLabel: 'Sold',
+                    variant: 'success',
+                    onConfirm: () =>
+                      act(
+                        () => auctionAdminApi.sell(auctionId, current.lot_id, team.team_id),
+                        `${current.player_name} sold to ${team.team_name}.`,
+                      ),
+                  })
                 }
               />
             </Col>
@@ -437,18 +437,24 @@ function TeamBidsSection({
 
 function TeamBidCard({
   team,
+  playerName,
   isIcon,
   disabled,
   minimum,
+  step,
   onBid,
   onAssign,
+  onSell,
 }: {
   team: LiveBoardTeam
+  playerName: string
   isIcon: boolean
   disabled: boolean
   minimum: number
+  step: number
   onBid: (amount: number) => Promise<boolean>
   onAssign: (amount: number) => Promise<boolean>
+  onSell: () => void
 }) {
   const [amountText, setAmountText] = useState(String(Math.max(0, minimum)))
   const [busy, setBusy] = useState(false)
@@ -459,16 +465,19 @@ function TeamBidCard({
     setAmountText(String(Math.max(0, minimum)))
   }, [minimum, team.team_id])
 
+  // One bid per team for this player; also locked after buying in the current squad round.
+  const roundLocked = Boolean(team.bid_blocked_reason && !team.already_bid)
+  const bidBlocked = isIcon ? !team.can_assign : !team.can_bid
+  const reason = team.bid_blocked_reason
+  const canSell = !isIcon && team.already_bid && team.bid_amount != null && !roundLocked
+
   const submit = async () => {
-    if (!amountValid) return
+    if (!amountValid || disabled || bidBlocked || busy) return
     setBusy(true)
     if (isIcon) await onAssign(amount)
     else await onBid(amount)
     setBusy(false)
   }
-
-  const blocked = isIcon ? !team.can_assign : !team.can_bid
-  const reason = team.bid_blocked_reason
 
   return (
     <Card className={`h-100 border-0 shadow-sm${team.already_bid ? ' border-success' : ''}`}>
@@ -492,26 +501,57 @@ function TeamBidCard({
             <strong>{team.bid_amount != null ? formatPoints(team.bid_amount) : '—'}</strong>
           </li>
         </ul>
-        <Form.Control
-          size="sm"
-          type="number"
-          min={isIcon ? 0 : minimum}
-          step={1}
-          className="mb-2"
-          value={amountText}
-          disabled={disabled || blocked || busy}
-          isInvalid={amountText !== '' && !amountValid}
-          onChange={(e) => setAmountText(e.target.value)}
-          aria-label={`${team.team_name} bid amount`}
-        />
-        <Button
-          className="w-100"
-          variant={isIcon ? 'warning' : 'primary'}
-          disabled={disabled || blocked || busy || !amountValid}
-          onClick={() => void submit()}
+        <Form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void submit()
+          }}
         >
-          {busy ? 'Submitting…' : isIcon ? 'Assign to team' : 'Submit bid'}
-        </Button>
+          <FloatingLabel controlId={`bid-${team.team_id}`} label={isIcon ? 'Assign points' : 'Bidding points'} className="mb-2">
+            <Form.Control
+              type="number"
+              min={isIcon ? 0 : minimum}
+              step={isIcon ? 1 : step}
+              placeholder={isIcon ? 'Assign points' : 'Bidding points'}
+              value={amountText}
+              disabled={disabled || bidBlocked || busy}
+              isInvalid={amountText !== '' && !amountValid}
+              onChange={(e) => setAmountText(e.target.value)}
+              aria-label={`${team.team_name} bid amount`}
+            />
+          </FloatingLabel>
+          {isIcon ? (
+            <Button
+              type="submit"
+              className="w-100"
+              variant="warning"
+              disabled={disabled || bidBlocked || busy || !amountValid}
+            >
+              {busy ? 'Submitting…' : 'Assign to team'}
+            </Button>
+          ) : (
+            <div className="d-flex gap-2">
+              <Button
+                type="submit"
+                className="flex-fill"
+                variant="primary"
+                disabled={disabled || bidBlocked || busy || !amountValid}
+              >
+                {busy ? 'Submitting…' : team.already_bid ? 'Bid placed' : 'Submit bid'}
+              </Button>
+              <Button
+                type="button"
+                className="flex-fill"
+                variant="success"
+                disabled={disabled || busy || !canSell}
+                onClick={onSell}
+                aria-label={`Sell ${playerName} to ${team.team_name}`}
+              >
+                Sold
+              </Button>
+            </div>
+          )}
+        </Form>
         {reason ? <div className="small text-muted mt-2">{reason}</div> : null}
       </Card.Body>
     </Card>

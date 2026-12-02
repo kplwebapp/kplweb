@@ -1,8 +1,4 @@
-.theme-dark {
-  background: var(--page-bg);
-  color: var(--text-primary);
-}
-
+.theme-dark,
 .theme-light {
   background: var(--page-bg);
   color: var(--text-primary);
@@ -11,4 +7,41 @@
 .section-title {
   color: var(--section-title-text-color);
   font-weight: 700;
+}
+
+.theme-light,
+.theme-dark {
+  --bs-link-color: var(--link);
+  --bs-link-hover-color: var(--focus);
+  --bs-focus-ring-color: var(--focus);
+}
+
+[data-theme='theme-dark'] .btn-primary {
+  --bs-btn-bg: #c5d4ff;
+  --bs-btn-border-color: #c5d4ff;
+  --bs-btn-color: #0b1026;
+  --bs-btn-hover-bg: #e4ebff;
+  --bs-btn-hover-border-color: #e4ebff;
+  --bs-btn-hover-color: #0b1026;
+  --bs-btn-active-bg: #a8c0ff;
+  --bs-btn-active-border-color: #a8c0ff;
+  --bs-btn-active-color: #0b1026;
+  --bs-btn-disabled-bg: #c5d4ff;
+  --bs-btn-disabled-color: #0b1026;
+}
+
+[data-theme='theme-dark'] .btn-outline-primary {
+  --bs-btn-color: #c5d4ff;
+  --bs-btn-border-color: #c5d4ff;
+  --bs-btn-hover-bg: #c5d4ff;
+  --bs-btn-hover-border-color: #c5d4ff;
+  --bs-btn-hover-color: #0b1026;
+  --bs-btn-active-bg: #c5d4ff;
+  --bs-btn-active-color: #0b1026;
+}
+
+.theme-light :focus-visible,
+.theme-dark :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }

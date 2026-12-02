@@ -24,6 +24,7 @@ const settingsRoutes = require('../modules/settings/settings.routes');
 const contactRoutes = require('../modules/contact/contact.routes');
 const profileRoutes = require('../modules/profile/profile.routes');
 const auctionsRoutes = require('../modules/auctions/auctions.routes');
+const adminPortalRoutes = require('../modules/adminPortal/adminPortal.routes');
 
 const router = Router();
 
@@ -54,6 +55,7 @@ router.use('/settings', settingsRoutes);
 router.use('/contact', contactRoutes);
 router.use('/profile', profileRoutes);
 router.use('/auctions', auctionsRoutes);
+router.use('/v1/admin', adminPortalRoutes);
 
 router.get('/health', (_req, res) => {
   res.json({ success: true, message: 'KPL API is healthy', timestamp: new Date().toISOString() });

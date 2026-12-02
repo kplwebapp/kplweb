@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { Alert, Button, Card, Col, Container, Form, Row } from 'react-bootstrap'
+import { Alert, Button, Card, Col, Container, FloatingLabel, Form, Row } from 'react-bootstrap'
 import { authApi } from '@/services/api/authApi'
 import { ADMIN_BASE } from '@/admin/config/sidebar'
 import { adminSession } from '@/utils/adminSession'
@@ -53,26 +53,26 @@ function LoginForm() {
                 {error && <Alert variant="danger">{error}</Alert>}
 
                 <Form onSubmit={handleSubmit}>
-                  <Form.Group className="mb-3">
-                    <Form.Label>Email</Form.Label>
+                  <FloatingLabel controlId="admin-email" label="Email" className="mb-3">
                     <Form.Control
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       disabled={loading}
+                      placeholder="Email"
                     />
-                  </Form.Group>
-                  <Form.Group className="mb-3">
-                    <Form.Label>Password</Form.Label>
+                  </FloatingLabel>
+                  <FloatingLabel controlId="admin-password" label="Password" className="mb-3">
                     <Form.Control
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       disabled={loading}
+                      placeholder="Password"
                     />
-                  </Form.Group>
+                  </FloatingLabel>
                   <Button type="submit" variant="primary" className="w-100" disabled={loading}>
                     {loading ? 'Signing in…' : 'Sign In'}
                   </Button>

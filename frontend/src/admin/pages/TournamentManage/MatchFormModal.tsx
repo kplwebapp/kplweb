@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Alert, Button, Col, Form, Modal, Row } from 'react-bootstrap'
+import { Alert, Button, Col, FloatingLabel, Form, Modal, Row } from 'react-bootstrap'
 import {
   STAGE_LABELS,
   tournamentAdminApi,
@@ -125,53 +125,67 @@ export default function MatchFormModal({
   }
 
   const inningsFields = (label: string, value: Innings, onChange: (v: Innings) => void) => (
-    <Row className="g-2 align-items-end mb-2">
-      <Col xs={12} sm={4} className="fw-semibold small text-truncate">{label}</Col>
-      <Col xs={4} sm={3}>
-        <Form.Control
-          type="number" min={0} placeholder="Runs" aria-label={`${label} runs`}
-          value={value.runs} onChange={(e) => onChange({ ...value, runs: e.target.value })}
-        />
+    <Row className="g-2 mb-2">
+      <Col xs={12} className="fw-semibold small text-truncate">{label}</Col>
+      <Col xs={4} sm={4}>
+        <FloatingLabel label="Runs" controlId={`${label}-runs`}>
+          <Form.Control
+            type="number" min={0} placeholder="Runs" aria-label={`${label} runs`}
+            value={value.runs} onChange={(e) => onChange({ ...value, runs: e.target.value })}
+          />
+        </FloatingLabel>
       </Col>
-      <Col xs={4} sm={2}>
-        <Form.Control
-          type="number" min={0} max={10} placeholder="Wkts" aria-label={`${label} wickets`}
-          value={value.wickets} onChange={(e) => onChange({ ...value, wickets: e.target.value })}
-        />
+      <Col xs={4} sm={4}>
+        <FloatingLabel label="Wkts" controlId={`${label}-wkts`}>
+          <Form.Control
+            type="number" min={0} max={10} placeholder="Wkts" aria-label={`${label} wickets`}
+            value={value.wickets} onChange={(e) => onChange({ ...value, wickets: e.target.value })}
+          />
+        </FloatingLabel>
       </Col>
-      <Col xs={4} sm={3}>
-        <Form.Control
-          type="number" min={0} step={0.1} placeholder="Overs" aria-label={`${label} overs`}
-          value={value.overs} onChange={(e) => onChange({ ...value, overs: e.target.value })}
-        />
+      <Col xs={4} sm={4}>
+        <FloatingLabel label="Overs" controlId={`${label}-overs`}>
+          <Form.Control
+            type="number" min={0} step={0.1} placeholder="Overs" aria-label={`${label} overs`}
+            value={value.overs} onChange={(e) => onChange({ ...value, overs: e.target.value })}
+          />
+        </FloatingLabel>
       </Col>
     </Row>
   )
 
   const pointsFields = () => (
     <Row className="g-3 mb-2">
-      <Form.Group as={Col} md={6} controlId="match-points1">
-        <Form.Label>{teamName(team1)} {sport === 'chess' ? 'score' : 'points'}</Form.Label>
-        <Form.Control
-          type="number"
-          min={0}
-          step={sport === 'chess' ? 0.5 : 1}
-          value={points1}
-          onChange={(e) => setPoints1(e.target.value)}
-          placeholder={sport === 'chess' ? 'e.g. 1, 0.5 or 0' : 'e.g. 25'}
-        />
-      </Form.Group>
-      <Form.Group as={Col} md={6} controlId="match-points2">
-        <Form.Label>{teamName(team2)} {sport === 'chess' ? 'score' : 'points'}</Form.Label>
-        <Form.Control
-          type="number"
-          min={0}
-          step={sport === 'chess' ? 0.5 : 1}
-          value={points2}
-          onChange={(e) => setPoints2(e.target.value)}
-          placeholder={sport === 'chess' ? 'e.g. 0, 0.5 or 1' : 'e.g. 18'}
-        />
-      </Form.Group>
+      <Col md={6}>
+        <FloatingLabel
+          controlId="match-points1"
+          label={`${teamName(team1)} ${sport === 'chess' ? 'score' : 'points'}`}
+        >
+          <Form.Control
+            type="number"
+            min={0}
+            step={sport === 'chess' ? 0.5 : 1}
+            value={points1}
+            onChange={(e) => setPoints1(e.target.value)}
+            placeholder={sport === 'chess' ? 'e.g. 1, 0.5 or 0' : 'e.g. 25'}
+          />
+        </FloatingLabel>
+      </Col>
+      <Col md={6}>
+        <FloatingLabel
+          controlId="match-points2"
+          label={`${teamName(team2)} ${sport === 'chess' ? 'score' : 'points'}`}
+        >
+          <Form.Control
+            type="number"
+            min={0}
+            step={sport === 'chess' ? 0.5 : 1}
+            value={points2}
+            onChange={(e) => setPoints2(e.target.value)}
+            placeholder={sport === 'chess' ? 'e.g. 0, 0.5 or 1' : 'e.g. 18'}
+          />
+        </FloatingLabel>
+      </Col>
     </Row>
   )
 
@@ -191,66 +205,72 @@ export default function MatchFormModal({
         <Modal.Body>
           {error && <Alert variant="danger">{error}</Alert>}
           <Row className="g-3 mb-3">
-            <Form.Group as={Col} md={6} controlId="match-team1">
-              <Form.Label>Team 1</Form.Label>
-              <Form.Select value={team1} onChange={(e) => setTeam1(e.target.value)} required>
-                {teams.map((t) => <option key={t.team_id} value={t.team_id}>{t.team_name}</option>)}
-              </Form.Select>
-            </Form.Group>
-            <Form.Group as={Col} md={6} controlId="match-team2">
-              <Form.Label>Team 2</Form.Label>
-              <Form.Select value={team2} onChange={(e) => setTeam2(e.target.value)} isInvalid={sameTeams} required>
-                {teams.map((t) => <option key={t.team_id} value={t.team_id}>{t.team_name}</option>)}
-              </Form.Select>
-              <Form.Control.Feedback type="invalid">Choose a different team.</Form.Control.Feedback>
-            </Form.Group>
-            <Form.Group as={Col} md={4} controlId="match-date">
-              <Form.Label>Match date</Form.Label>
-              <Form.Control type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </Form.Group>
-            <Form.Group as={Col} md={4} controlId="match-time">
-              <Form.Label>Match time</Form.Label>
-              <Form.Control type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-            </Form.Group>
-            <Form.Group as={Col} md={4} controlId="match-venue">
-              <Form.Label>Venue</Form.Label>
-              <Form.Control
-                value={venue}
-                onChange={(e) => setVenue(e.target.value)}
-                maxLength={200}
-                placeholder="Optional"
-              />
-            </Form.Group>
-            <Form.Group as={Col} md={4} controlId="match-stage">
-              <Form.Label>Stage</Form.Label>
-              <Form.Select value={stage} onChange={(e) => setStage(e.target.value as MatchStage)}>
-                {(Object.keys(STAGE_LABELS) as MatchStage[]).map((s) => (
-                  <option key={s} value={s}>{STAGE_LABELS[s]}</option>
-                ))}
-              </Form.Select>
+            <Col md={6}>
+              <FloatingLabel controlId="match-team1" label="Team 1">
+                <Form.Select value={team1} onChange={(e) => setTeam1(e.target.value)} required>
+                  {teams.map((t) => <option key={t.team_id} value={t.team_id}>{t.team_name}</option>)}
+                </Form.Select>
+              </FloatingLabel>
+            </Col>
+            <Col md={6}>
+              <FloatingLabel controlId="match-team2" label="Team 2">
+                <Form.Select value={team2} onChange={(e) => setTeam2(e.target.value)} isInvalid={sameTeams} required>
+                  {teams.map((t) => <option key={t.team_id} value={t.team_id}>{t.team_name}</option>)}
+                </Form.Select>
+              </FloatingLabel>
+              {sameTeams && <div className="invalid-feedback d-block">Choose a different team.</div>}
+            </Col>
+            <Col md={4}>
+              <FloatingLabel controlId="match-date" label="Match date">
+                <Form.Control type="date" placeholder="Match date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </FloatingLabel>
+            </Col>
+            <Col md={4}>
+              <FloatingLabel controlId="match-time" label="Match time">
+                <Form.Control type="time" placeholder="Match time" value={time} onChange={(e) => setTime(e.target.value)} />
+              </FloatingLabel>
+            </Col>
+            <Col md={4}>
+              <FloatingLabel controlId="match-venue" label="Venue">
+                <Form.Control
+                  value={venue}
+                  onChange={(e) => setVenue(e.target.value)}
+                  maxLength={200}
+                  placeholder="Venue"
+                />
+              </FloatingLabel>
+            </Col>
+            <Col md={4}>
+              <FloatingLabel controlId="match-stage" label="Stage">
+                <Form.Select value={stage} onChange={(e) => setStage(e.target.value as MatchStage)}>
+                  {(Object.keys(STAGE_LABELS) as MatchStage[]).map((s) => (
+                    <option key={s} value={s}>{STAGE_LABELS[s]}</option>
+                  ))}
+                </Form.Select>
+              </FloatingLabel>
               <Form.Text muted>Only league matches count in the points table.</Form.Text>
-            </Form.Group>
-            <Form.Group as={Col} md={4} controlId="match-status">
-              <Form.Label>Status</Form.Label>
-              <Form.Select value={status} onChange={(e) => setStatus(e.target.value as MatchStatus)}>
-                <option value="SCHEDULED">Scheduled</option>
-                <option value="LIVE">Live</option>
-                <option value="COMPLETED">Completed</option>
-                <option value="NO_RESULT">No result / abandoned</option>
-              </Form.Select>
-            </Form.Group>
+            </Col>
+            <Col md={4}>
+              <FloatingLabel controlId="match-status" label="Status">
+                <Form.Select value={status} onChange={(e) => setStatus(e.target.value as MatchStatus)}>
+                  <option value="SCHEDULED">Scheduled</option>
+                  <option value="LIVE">Live</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="NO_RESULT">No result / abandoned</option>
+                </Form.Select>
+              </FloatingLabel>
+            </Col>
           </Row>
 
           {completed && (
-            <Form.Group className="mb-3" controlId="match-result">
-              <Form.Label>Result</Form.Label>
+            <FloatingLabel controlId="match-result" label="Result" className="mb-3">
               <Form.Select value={result} onChange={(e) => setResult(e.target.value as MatchResult | '')} required>
                 <option value="">Choose…</option>
                 <option value="TEAM1">{teamName(team1)} won</option>
                 <option value="TEAM2">{teamName(team2)} won</option>
                 <option value="TIE">{sport === 'chess' ? 'Draw' : 'Tie'}</option>
               </Form.Select>
-            </Form.Group>
+            </FloatingLabel>
           )}
 
           {showScores && (
@@ -277,8 +297,7 @@ export default function MatchFormModal({
             </fieldset>
           )}
 
-          <Form.Group controlId="match-summary">
-            <Form.Label>Summary <small className="text-muted">(optional)</small></Form.Label>
+          <FloatingLabel controlId="match-summary" label="Summary (optional)">
             <Form.Control
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
@@ -291,7 +310,7 @@ export default function MatchFormModal({
                     : 'e.g. Draw in 42 moves'
               }
             />
-          </Form.Group>
+          </FloatingLabel>
         </Modal.Body>
         <Modal.Footer>
           <Button variant="outline-secondary" onClick={onClose} disabled={saving}>Cancel</Button>

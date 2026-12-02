@@ -999,10 +999,16 @@ const service = {
       }
 
       const highest = await currentBid(client, lot);
-      // Opening bid may be 0; later bids must beat the current highest.
-      const minimum = highest ? highest.amount + 1 : 0;
+      const increment = Math.max(1, Number(auction.min_bid_increment) || 1);
+      // Opening bid is one increment; each later bid must rise by the configured step (e.g. 500 → 1000 → 1500).
+      const minimum = highest ? highest.amount + increment : increment;
       if (amount < minimum) {
-        throw new ApiError(400, highest ? `The bid must be more than ${highest.amount} points.` : 'The bid cannot be negative.');
+        throw new ApiError(
+          400,
+          highest
+            ? `The next bid must be at least ${minimum} points (${increment}-point steps).`
+            : `The opening bid must be at least ${minimum} points.`
+        );
       }
       await assertCanBuy(client, auctionId, teamId, lot, amount);
 
@@ -1085,11 +1091,25 @@ const service = {
     });
   },
 
-  sell(auctionId, lotId, actorId) {
+  sell(auctionId, lotId, actorId, teamId = null) {
     return mutate(auctionId, actorId, async ({ client, auction, log }) => {
       assertStatus(auction, ['LIVE'], 'Selling');
       const lot = await lockCurrentLot(client, auction, lotId);
-      const winning = await currentBid(client, lot);
+      let winning = null;
+      if (teamId) {
+        const { rows } = await client.query(
+          `SELECT bid_id, team_id, amount FROM auction_bids
+           WHERE lot_id = $1 AND bid_round = $2 AND team_id = $3
+           ORDER BY amount DESC LIMIT 1`,
+          [lot.lot_id, lot.bid_round, teamId]
+        );
+        winning = rows[0] ?? null;
+        if (!winning) {
+          throw new ApiError(409, 'This team has not bid on this player yet. Submit a bid first.');
+        }
+      } else {
+        winning = await currentBid(client, lot);
+      }
       if (!winning) throw new ApiError(409, 'There are no bids for this player. Mark them unsold instead.');
       await assertCanBuy(client, auctionId, winning.team_id, lot, winning.amount);
 
@@ -1199,7 +1219,10 @@ const service = {
     const currentView = current && {
       ...current,
       bids: currentBids,
-      next_min_bid: currentBids[0] ? currentBids[0].amount + 1 : 0,
+      next_min_bid: (() => {
+        const increment = Math.max(1, Number(auction.min_bid_increment) || 1);
+        return currentBids[0] ? currentBids[0].amount + increment : increment;
+      })(),
     };
     const inPool = lots.filter((l) => l.status !== 'WITHDRAWN');
     const eligible = inPool.filter((l) => l.is_eligible);

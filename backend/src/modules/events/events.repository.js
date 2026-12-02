@@ -13,7 +13,9 @@ const SELECT_SQL = `SELECT e.event_id, e.kind, e.category_id, c.name AS category
     CASE WHEN e.event_date IS NULL THEN NULL
          ELSE COALESCE(e.end_date, e.event_date) - e.event_date + 1 END AS days,
     ${STATUS_SQL} AS status,
-    e.venue, e.image_url, e.requires_auction, e.is_archived, e.archived_at, e.created_at, e.updated_at
+    e.venue, e.image_url, e.requires_auction,
+    e.requires_payment, e.registration_fee, e.payment_upi_id, e.payment_account_name, e.payment_account_details,
+    e.is_archived, e.archived_at, e.created_at, e.updated_at
   FROM events e
   LEFT JOIN activity_categories c ON c.category_id = e.category_id`;
 
@@ -72,8 +74,12 @@ const eventsRepository = {
 
   create: async (data) => {
     const { rows } = await pool.query(
-      `INSERT INTO events (kind, category_id, title, slug, description, event_date, end_date, venue, requires_auction)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      `INSERT INTO events (
+         kind, category_id, title, slug, description, event_date, end_date, venue,
+         requires_auction, requires_payment, registration_fee,
+         payment_upi_id, payment_account_name, payment_account_details
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
        RETURNING event_id`,
       [
         data.kind,
@@ -85,6 +91,11 @@ const eventsRepository = {
         data.end_date || null,
         data.venue || null,
         Boolean(data.requires_auction),
+        Boolean(data.requires_payment),
+        data.requires_payment ? data.registration_fee ?? null : null,
+        data.requires_payment ? data.payment_upi_id || null : null,
+        data.requires_payment ? data.payment_account_name || null : null,
+        data.requires_payment ? data.payment_account_details || null : null,
       ]
     );
     return eventsRepository.findById(rows[0].event_id);
@@ -102,6 +113,11 @@ const eventsRepository = {
          end_date = CASE WHEN $9::boolean THEN $10::date ELSE end_date END,
          venue = CASE WHEN $11::boolean THEN $12 ELSE venue END,
          requires_auction = CASE WHEN $13::boolean THEN $14::boolean ELSE requires_auction END,
+         requires_payment = CASE WHEN $15::boolean THEN $16::boolean ELSE requires_payment END,
+         registration_fee = CASE WHEN $17::boolean THEN $18::numeric ELSE registration_fee END,
+         payment_upi_id = CASE WHEN $19::boolean THEN $20 ELSE payment_upi_id END,
+         payment_account_name = CASE WHEN $21::boolean THEN $22 ELSE payment_account_name END,
+         payment_account_details = CASE WHEN $23::boolean THEN $24 ELSE payment_account_details END,
          updated_at = CURRENT_TIMESTAMP
        WHERE event_id = $1
        RETURNING event_id`,
@@ -115,6 +131,17 @@ const eventsRepository = {
         has('end_date'), data.end_date || null,
         has('venue'), data.venue || null,
         has('requires_auction'), Boolean(data.requires_auction),
+        has('requires_payment'), Boolean(data.requires_payment),
+        has('registration_fee') || has('requires_payment'),
+        has('requires_payment') && !data.requires_payment
+          ? null
+          : data.registration_fee ?? null,
+        has('payment_upi_id') || has('requires_payment'),
+        has('requires_payment') && !data.requires_payment ? null : data.payment_upi_id || null,
+        has('payment_account_name') || has('requires_payment'),
+        has('requires_payment') && !data.requires_payment ? null : data.payment_account_name || null,
+        has('payment_account_details') || has('requires_payment'),
+        has('requires_payment') && !data.requires_payment ? null : data.payment_account_details || null,
       ]
     );
     return rows[0] ? eventsRepository.findById(rows[0].event_id) : null;
@@ -156,6 +183,8 @@ const eventsRepository = {
   findRegistrations: async (eventId) => {
     const { rows } = await pool.query(
       `SELECT tr.registration_id, tr.status, tr.registered_at,
+              tr.payment_required, tr.payment_amount, tr.payment_status, tr.payment_method,
+              tr.payment_reference, tr.payment_submitted_at, tr.payment_confirmed_at, tr.admin_note,
               u.user_id, u.first_name, u.last_name, u.full_name, u.email, u.mobile, u.vibhaag,
               (SELECT mp.answers FROM member_persona_profiles mp
                WHERE mp.user_id = u.user_id AND mp.persona_type = 'cricketer'

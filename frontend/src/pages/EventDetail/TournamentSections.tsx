@@ -97,7 +97,13 @@ export default function TournamentSections({ slug, status, startDate }: Props) {
         )}
       </section>
 
-      <TournamentMatches matches={matches} upcoming={upcoming} finished={finished} />
+      <TournamentMatches
+        matches={matches}
+        teams={teams}
+        upcoming={upcoming}
+        finished={finished}
+        scoresPath={showNrr ? `/tournaments/${slug}/scores` : undefined}
+      />
 
       <section className="mb-4">
         <h2 className="activity-detail__section-title">Points Table</h2>

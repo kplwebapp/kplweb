@@ -1,0 +1,169 @@
+/*
+ * Shared floating-label form look (login, register, contact, tournament register, admin).
+ * Use Bootstrap <FloatingLabel> + Form.Control / Form.Select everywhere.
+ * ($radius-md comes from vite scss additionalData → variables.scss)
+ */
+
+:root {
+  --text: var(--text-primary);
+  --form-control-bg: var(--surface, #fff);
+  --form-control-border: var(--control-border, #6B7280);
+  --form-focus: var(--focus, #0040C1);
+  --form-radius: #{$radius-md};
+}
+
+[data-theme='theme-dark'] {
+  --form-control-bg: var(--card-bg);
+  --form-control-border: var(--control-border, #8B9CC8);
+  --form-focus: var(--focus, #C5D4FF);
+}
+
+.form-floating > label {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.form-floating > .form-control,
+.form-floating > .form-select {
+  border: 2px solid var(--form-control-border);
+  border-radius: var(--form-radius);
+  background: var(--form-control-bg);
+  color: var(--text);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+
+  &:focus {
+    border-color: var(--form-focus);
+    background-color: var(--form-control-bg);
+    color: var(--text);
+    box-shadow: 0 0 0 0.25rem rgba(110, 168, 255, 0.2);
+  }
+
+  &.is-invalid {
+    border-color: var(--danger, #dc2626);
+  }
+
+  &:disabled,
+  &[readonly] {
+    background-color: var(--bs-secondary-bg, #f1f3f5);
+    opacity: 1;
+  }
+}
+
+.form-floating > .form-control {
+  /* Room for password toggle / trailing icons on auth forms */
+  &.has-trailing-icon,
+  &[type='password'] {
+    padding-right: 2.75rem;
+  }
+}
+
+.form-floating > .form-control.is-invalid ~ label,
+.form-floating > .form-select.is-invalid ~ label {
+  color: var(--danger, #dc2626);
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label,
+.form-floating > .form-select:focus ~ label {
+  color: var(--form-focus);
+}
+
+/* Password eye / valid check — shared with auth layout */
+.form-floating {
+  position: relative;
+
+  .password-toggle,
+  .valid-checkmark {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .password-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.25rem;
+    padding: 0.5rem;
+    color: var(--text);
+
+    &:hover {
+      opacity: 0.7;
+    }
+
+    &:focus {
+      outline: none;
+      opacity: 0.8;
+    }
+  }
+
+  .valid-checkmark {
+    color: var(--success, #166534);
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+}
+
+.form-floating > .form-control.is-valid {
+  background-image: none;
+  border-color: var(--success, #166534);
+  padding-right: 2.75rem;
+
+  &:focus {
+    border-color: var(--success, #166534);
+    box-shadow: 0 0 0 0.25rem rgba(22, 101, 52, 0.25);
+  }
+}
+
+.invalid-feedback,
+.field-error {
+  color: var(--danger, #dc2626);
+  font-size: 0.875rem;
+  margin-top: 0.35rem;
+  display: block;
+  font-weight: 500;
+}
+
+/* Plain controls (file inputs, rare leftovers) match the same chrome */
+.form-control:not(.form-control-sm):not(.form-control-lg),
+.form-select:not(.form-select-sm):not(.form-select-lg) {
+  border-radius: var(--form-radius);
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group-checkbox {
+  margin-bottom: 1.5rem;
+
+  .form-check-input {
+    width: 1.125rem;
+    height: 1.125rem;
+    cursor: pointer;
+    accent-color: var(--form-focus);
+    border-color: var(--form-control-border);
+
+    &:checked {
+      background-color: var(--form-focus);
+      border-color: var(--form-focus);
+    }
+
+    &:focus {
+      border-color: var(--form-focus);
+      box-shadow: 0 0 0 0.25rem rgba(110, 168, 255, 0.25);
+    }
+  }
+
+  .form-check-label {
+    color: var(--text);
+    margin-left: 0.5rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+}

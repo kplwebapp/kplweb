@@ -21,7 +21,7 @@ END $$;
 -- RESTRICT: a tournament with an auction cannot be deleted (archive it instead).
 ALTER TABLE auctions ADD COLUMN IF NOT EXISTS event_id INT REFERENCES events(event_id) ON DELETE RESTRICT;
 ALTER TABLE auctions ADD COLUMN IF NOT EXISTS min_players_per_team INT NOT NULL DEFAULT 0;
-ALTER TABLE auctions ADD COLUMN IF NOT EXISTS min_bid_increment INT NOT NULL DEFAULT 100;
+ALTER TABLE auctions ADD COLUMN IF NOT EXISTS min_bid_increment INT NOT NULL DEFAULT 500;
 ALTER TABLE auctions ADD COLUMN IF NOT EXISTS default_base_price INT NOT NULL DEFAULT 0;
 ALTER TABLE auctions ADD COLUMN IF NOT EXISTS rules TEXT;
 ALTER TABLE auctions ADD COLUMN IF NOT EXISTS current_lot_id INT;

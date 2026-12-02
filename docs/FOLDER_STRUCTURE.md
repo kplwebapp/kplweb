@@ -3,7 +3,9 @@
 ```
 kplweb/
 │
-├── frontend/                          # @kpl/frontend — Public website + admin
+├── admin/                             # @kpl/admin — Administration Portal (port 5174)
+│   └── src/                           # Shell, dashboard, organizations, seasons, registrations
+├── frontend/                          # @kpl/frontend — Public website + tournament desk
 │   ├── public/
 │   ├── src/
 │   │   ├── admin/                     # Admin panel (mounted at /admin)

@@ -6,20 +6,26 @@ export const SESSION_IDLE_MINUTES = Math.max(
   Number(import.meta.env.VITE_SESSION_IDLE_MINUTES) || 15,
 )
 
-/** Seconds before idle when the “stay logged in?” warning appears. */
+/** Default seconds before idle when the “stay logged in?” warning appears. */
 export const SESSION_WARN_SECONDS = Math.max(
   15,
   Number(import.meta.env.VITE_SESSION_WARN_SECONDS) || 60,
 )
 
+/** Public website: warn, then auto sign-out after this many seconds if the user does nothing. */
+export const MEMBER_SESSION_WARN_SECONDS = 30
+
 const IDLE_MS = SESSION_IDLE_MINUTES * 60 * 1000
-/** Never warn longer than the idle window (leave at least 5s of idle after warn). */
-const WARN_MS = Math.min(SESSION_WARN_SECONDS * 1000, Math.max(5_000, IDLE_MS - 5_000))
 const IDLE_CHECK_MS = 30_000
 const WARN_CHECK_MS = 1_000
 const ACTIVITY_EVENTS = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click', 'wheel'] as const
 
+const warnMsFor = (warnSeconds: number) =>
+  Math.min(Math.max(15, warnSeconds) * 1000, Math.max(5_000, IDLE_MS - 5_000))
+
 export type IdleSessionOptions = {
+  /** Override how long the warning stays open before forced sign-out (seconds). */
+  warnSeconds?: number
   /** Fired once when the warning window opens; `secondsLeft` until forced sign-out. */
   onWarn?: (secondsLeft: number) => void
   /** Fired each second while the warning is open. */
@@ -32,7 +38,10 @@ export type IdleSessionOptions = {
  * Tracks inactivity. Warns shortly before timeout; `stayLoggedIn()` resets the timer.
  * While a warning is open, background activity is ignored until the user chooses.
  */
-export function useIdleSession(enabled: boolean, { onWarn, onWarnTick, onIdle }: IdleSessionOptions) {
+export function useIdleSession(
+  enabled: boolean,
+  { warnSeconds = SESSION_WARN_SECONDS, onWarn, onWarnTick, onIdle }: IdleSessionOptions,
+) {
   const onWarnRef = useRef(onWarn)
   const onWarnTickRef = useRef(onWarnTick)
   const onIdleRef = useRef(onIdle)
@@ -44,6 +53,7 @@ export function useIdleSession(enabled: boolean, { onWarn, onWarnTick, onIdle }:
   const warningActiveRef = useRef(false)
   const idleFiredRef = useRef(false)
   const timerRef = useRef<number | null>(null)
+  const warnMs = warnMsFor(warnSeconds)
 
   const clearTimer = () => {
     if (timerRef.current != null) {
@@ -91,7 +101,7 @@ export function useIdleSession(enabled: boolean, { onWarn, onWarnTick, onIdle }:
         return
       }
 
-      if (idleFor >= IDLE_MS - WARN_MS) {
+      if (idleFor >= IDLE_MS - warnMs) {
         const left = secondsLeft()
         if (!warningActiveRef.current) {
           warningActiveRef.current = true
@@ -140,7 +150,7 @@ export function useIdleSession(enabled: boolean, { onWarn, onWarnTick, onIdle }:
         window.removeEventListener(event, markActive)
       }
     }
-  }, [enabled])
+  }, [enabled, warnMs])
 
   return { stayLoggedIn }
 }

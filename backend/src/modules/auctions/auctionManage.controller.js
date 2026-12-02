@@ -93,7 +93,7 @@ const controller = {
   nextPlayer: ok((req) => service.nextPlayer(auctionId(req), req.body.lot_id ?? null, req.user.id), 'Player is up'),
   bid: ok((req) => service.placeBid(auctionId(req), req.body, req.user.id), 'Bid recorded'),
   assignPlayer: ok((req) => service.assignPlayer(auctionId(req), req.body, req.user.id), 'Player assigned'),
-  sell: ok((req) => service.sell(auctionId(req), req.body.lot_id, req.user.id), 'Player sold'),
+  sell: ok((req) => service.sell(auctionId(req), req.body.lot_id, req.user.id, req.body.team_id), 'Player sold'),
   unsold: ok((req) => service.markUnsold(auctionId(req), req.body.lot_id, req.user.id), 'Player unsold'),
 };
 

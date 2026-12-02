@@ -1,5 +1,5 @@
 import { useCallback, useState, type FormEvent } from 'react'
-import { Alert, Badge, Button, Col, Form, Row, Spinner, Table } from 'react-bootstrap'
+import { Alert, Badge, Button, Col, FloatingLabel, Form, Row, Spinner, Table } from 'react-bootstrap'
 import { useReloadable } from '@/admin/hooks/useReloadable'
 import {
   STAGE_LABELS,
@@ -106,40 +106,62 @@ function SimpleScoreForm({
       {error && <Alert variant="danger">{error}</Alert>}
       <Form onSubmit={(e) => void handleSubmit(e)} className="bg-white border rounded p-3">
         <Row className="g-3 mb-3">
-          <Form.Group as={Col} md={4}>
-            <Form.Label>Status</Form.Label>
-            <Form.Select value={status} onChange={(e) => setStatus(e.target.value as MatchStatus)}>
-              <option value="SCHEDULED">Scheduled</option>
-              <option value="LIVE">Live</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="NO_RESULT">No result</option>
-            </Form.Select>
-          </Form.Group>
-          <Form.Group as={Col} md={4}>
-            <Form.Label>{match.team1_name}</Form.Label>
-            <Form.Control type="number" min={0} value={points1} onChange={(e) => setPoints1(e.target.value)} />
-          </Form.Group>
-          <Form.Group as={Col} md={4}>
-            <Form.Label>{match.team2_name}</Form.Label>
-            <Form.Control type="number" min={0} value={points2} onChange={(e) => setPoints2(e.target.value)} />
-          </Form.Group>
-          <Form.Group as={Col} md={6}>
-            <Form.Label>Result</Form.Label>
-            <Form.Select
-              value={result}
-              disabled={status !== 'COMPLETED'}
-              onChange={(e) => setResult(e.target.value as MatchResult | '')}
-            >
-              <option value="">—</option>
-              <option value="TEAM1">{match.team1_name} won</option>
-              <option value="TEAM2">{match.team2_name} won</option>
-              <option value="TIE">Draw / tie</option>
-            </Form.Select>
-          </Form.Group>
-          <Form.Group as={Col} md={6}>
-            <Form.Label>Summary</Form.Label>
-            <Form.Control value={summary} maxLength={300} onChange={(e) => setSummary(e.target.value)} />
-          </Form.Group>
+          <Col md={4}>
+            <FloatingLabel controlId="score-status" label="Status">
+              <Form.Select value={status} onChange={(e) => setStatus(e.target.value as MatchStatus)}>
+                <option value="SCHEDULED">Scheduled</option>
+                <option value="LIVE">Live</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="NO_RESULT">No result</option>
+              </Form.Select>
+            </FloatingLabel>
+          </Col>
+          <Col md={4}>
+            <FloatingLabel controlId="score-team1" label={match.team1_name}>
+              <Form.Control
+                type="number"
+                min={0}
+                placeholder={match.team1_name}
+                value={points1}
+                onChange={(e) => setPoints1(e.target.value)}
+              />
+            </FloatingLabel>
+          </Col>
+          <Col md={4}>
+            <FloatingLabel controlId="score-team2" label={match.team2_name}>
+              <Form.Control
+                type="number"
+                min={0}
+                placeholder={match.team2_name}
+                value={points2}
+                onChange={(e) => setPoints2(e.target.value)}
+              />
+            </FloatingLabel>
+          </Col>
+          <Col md={6}>
+            <FloatingLabel controlId="score-result" label="Result">
+              <Form.Select
+                value={result}
+                disabled={status !== 'COMPLETED'}
+                onChange={(e) => setResult(e.target.value as MatchResult | '')}
+              >
+                <option value="">—</option>
+                <option value="TEAM1">{match.team1_name} won</option>
+                <option value="TEAM2">{match.team2_name} won</option>
+                <option value="TIE">Draw / tie</option>
+              </Form.Select>
+            </FloatingLabel>
+          </Col>
+          <Col md={6}>
+            <FloatingLabel controlId="score-summary" label="Summary">
+              <Form.Control
+                value={summary}
+                maxLength={300}
+                placeholder="Summary"
+                onChange={(e) => setSummary(e.target.value)}
+              />
+            </FloatingLabel>
+          </Col>
         </Row>
         <Button type="submit" disabled={saving}>
           {saving ? 'Saving…' : 'Save score'}

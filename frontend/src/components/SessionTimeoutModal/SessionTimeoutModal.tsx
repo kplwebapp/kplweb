@@ -7,6 +7,8 @@ type Props = {
   secondsLeft: number
   onStay: () => void
   onSignOut: () => void
+  /** Public website copy: after timeout the user is sent to the homepage. */
+  homeOnSignOut?: boolean
 }
 
 function formatCountdown(totalSeconds: number) {
@@ -17,7 +19,13 @@ function formatCountdown(totalSeconds: number) {
 }
 
 /** Asks whether to stay signed in shortly before idle timeout. */
-export default function SessionTimeoutModal({ show, secondsLeft, onStay, onSignOut }: Props) {
+export default function SessionTimeoutModal({
+  show,
+  secondsLeft,
+  onStay,
+  onSignOut,
+  homeOnSignOut = false,
+}: Props) {
   return (
     <Modal
       show={show}
@@ -40,8 +48,9 @@ export default function SessionTimeoutModal({ show, secondsLeft, onStay, onSignO
           Still there?
         </h5>
         <p className="text-muted small mb-3">
-          Your session will expire after {SESSION_IDLE_MINUTES} minutes of inactivity. Stay logged in to keep working,
-          or you will be signed out automatically.
+          {homeOnSignOut
+            ? 'Your session is about to expire due to inactivity. Stay logged in, or you will be signed out automatically and returned to the homepage.'
+            : `Your session will expire after ${SESSION_IDLE_MINUTES} minutes of inactivity. Stay logged in to keep working, or you will be signed out automatically.`}
         </p>
         <div className="session-timeout-modal__countdown mb-4" aria-live="polite">
           Signing out in <strong>{formatCountdown(secondsLeft)}</strong>

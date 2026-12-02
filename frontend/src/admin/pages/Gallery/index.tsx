@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Button, Row, Col, Card, Alert, Spinner, Modal, Form } from 'react-bootstrap'
+import { Button, Row, Col, Card, Alert, Spinner, Modal, Form, FloatingLabel } from 'react-bootstrap'
 import PageHeader, { AdminSection } from '@/admin/components/common/PageHeader'
 import { adminContentApi, type GalleryItem } from '@/services/api/contentApi'
 
@@ -96,36 +96,35 @@ export default function GalleryPage() {
         </Modal.Header>
         <Form onSubmit={handleAdd}>
           <Modal.Body>
-            <Form.Group className="mb-3">
-              <Form.Label>Title</Form.Label>
+            <FloatingLabel controlId="gallery-title" label="Title" className="mb-3">
               <Form.Control
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
+                placeholder="Title"
               />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Image URL</Form.Label>
+            </FloatingLabel>
+            <FloatingLabel controlId="gallery-url" label="Image URL" className="mb-3">
               <Form.Control
                 value={form.image_url}
                 onChange={(e) => setForm({ ...form, image_url: e.target.value })}
                 placeholder="https://..."
                 required
               />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Caption</Form.Label>
+            </FloatingLabel>
+            <FloatingLabel controlId="gallery-caption" label="Caption" className="mb-3">
               <Form.Control
                 value={form.caption}
                 onChange={(e) => setForm({ ...form, caption: e.target.value })}
+                placeholder="Caption"
               />
-            </Form.Group>
-            <Form.Group>
-              <Form.Label>Category</Form.Label>
+            </FloatingLabel>
+            <FloatingLabel controlId="gallery-category" label="Category">
               <Form.Control
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
+                placeholder="Category"
               />
-            </Form.Group>
+            </FloatingLabel>
           </Modal.Body>
           <Modal.Footer>
             <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>

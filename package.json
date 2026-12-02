@@ -6,12 +6,15 @@
   "workspaces": [
     "frontend",
     "backend",
-    "shared"
+    "shared",
+    "admin"
   ],
   "scripts": {
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "dev:api": "npm run dev -w backend",
     "dev:web": "npm run dev -w frontend",
+    "dev:admin": "npm run dev -w admin",
+    "dev:stack": "concurrently -n api,web,admin -c blue,green,magenta \"npm run dev -w backend\" \"npm run dev -w frontend\" \"npm run dev -w admin\"",
     "build": "npm run build -w frontend",
     "db:migrate": "node scripts/migrate.js",
     "db:seed": "node scripts/seed.js",

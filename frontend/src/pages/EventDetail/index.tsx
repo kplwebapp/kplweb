@@ -98,7 +98,12 @@ export default function ActivityDetail({ kind, singular, label, path }: Props) {
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <h2 className="activity-detail__section-title mb-0">{singular} Details</h2>
               {item.kind === 'TOURNAMENT' && item.category_slug === CRICKET_CATEGORY_SLUG && (
-                <RegisterCta slug={item.slug} status={item.status} />
+                <div className="d-flex flex-wrap gap-2">
+                  <Link to={`/tournaments/${item.slug}/scores`} className="btn btn-outline-primary btn-sm">
+                    View scores
+                  </Link>
+                  <RegisterCta slug={item.slug} status={item.status} />
+                </div>
               )}
             </div>
             <Row className="g-3 mb-3">

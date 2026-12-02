@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Alert, Badge, Button, Form, Modal, Spinner, Table } from 'react-bootstrap'
+import { Alert, Badge, Button, FloatingLabel, Form, Modal, Spinner, Table } from 'react-bootstrap'
 import PageHeader, { AdminSection } from '@/admin/components/common/PageHeader'
 import EmptyState from '@/components/tournament/EmptyState'
 import { statsApi } from '@/services/api/publicApi'
@@ -152,8 +152,8 @@ export default function MatchesPage() {
       {error && <Alert variant="danger">{error}</Alert>}
 
       <div className="d-flex flex-wrap gap-3 mb-3">
+        <FloatingLabel controlId="matches-season" label="Season" style={{ maxWidth: 320 }}>
         <Form.Select
-          style={{ maxWidth: 280 }}
           aria-label="Filter by season"
           value={selectedSeasonId ?? ''}
           onChange={(e) => setSelectedSeasonId(Number(e.target.value))}
@@ -164,6 +164,7 @@ export default function MatchesPage() {
             </option>
           ))}
         </Form.Select>
+        </FloatingLabel>
       </div>
 
       {loading ? (
@@ -236,8 +237,7 @@ export default function MatchesPage() {
         </Modal.Header>
         <Form onSubmit={handleSave}>
           <Modal.Body>
-            <Form.Group className="mb-3">
-              <Form.Label>Season</Form.Label>
+            <FloatingLabel controlId="match-season" label="Season" className="mb-3">
               <Form.Select
                 value={form.season_id}
                 onChange={(e) => setForm({ ...form, season_id: Number(e.target.value) })}
@@ -247,11 +247,10 @@ export default function MatchesPage() {
                   <option key={s.season_id} value={s.season_id}>{s.season_name}</option>
                 ))}
               </Form.Select>
-            </Form.Group>
-            <div className="row g-3">
+            </FloatingLabel>
+            <div className="row g-3 mb-3">
               <div className="col-md-6">
-                <Form.Group>
-                  <Form.Label>Team 1</Form.Label>
+                <FloatingLabel controlId="legacy-team1" label="Team 1">
                   <Form.Select
                     value={form.team1_id}
                     onChange={(e) => setForm({ ...form, team1_id: Number(e.target.value) })}
@@ -262,11 +261,10 @@ export default function MatchesPage() {
                       <option key={t.team_id} value={t.team_id}>{t.team_name}</option>
                     ))}
                   </Form.Select>
-                </Form.Group>
+                </FloatingLabel>
               </div>
               <div className="col-md-6">
-                <Form.Group>
-                  <Form.Label>Team 2</Form.Label>
+                <FloatingLabel controlId="legacy-team2" label="Team 2">
                   <Form.Select
                     value={form.team2_id}
                     onChange={(e) => setForm({ ...form, team2_id: Number(e.target.value) })}
@@ -277,26 +275,25 @@ export default function MatchesPage() {
                       <option key={t.team_id} value={t.team_id}>{t.team_name}</option>
                     ))}
                   </Form.Select>
-                </Form.Group>
+                </FloatingLabel>
               </div>
             </div>
-            <Form.Group className="mb-3 mt-3">
-              <Form.Label>Date & Time</Form.Label>
+            <FloatingLabel controlId="legacy-match-date" label="Date & Time" className="mb-3">
               <Form.Control
                 type="datetime-local"
+                placeholder="Date & Time"
                 value={form.match_date}
                 onChange={(e) => setForm({ ...form, match_date: e.target.value })}
               />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Venue</Form.Label>
+            </FloatingLabel>
+            <FloatingLabel controlId="legacy-venue" label="Venue" className="mb-3">
               <Form.Control
                 value={form.venue}
                 onChange={(e) => setForm({ ...form, venue: e.target.value })}
+                placeholder="Venue"
               />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Status</Form.Label>
+            </FloatingLabel>
+            <FloatingLabel controlId="legacy-status" label="Status" className="mb-3">
               <Form.Select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
@@ -305,17 +302,16 @@ export default function MatchesPage() {
                   <option key={s} value={s}>{s}</option>
                 ))}
               </Form.Select>
-            </Form.Group>
-            <Form.Group>
-              <Form.Label>Result Summary</Form.Label>
+            </FloatingLabel>
+            <FloatingLabel controlId="legacy-summary" label="Result Summary">
               <Form.Control
                 as="textarea"
-                rows={2}
+                style={{ height: '80px' }}
                 value={form.result_summary}
                 onChange={(e) => setForm({ ...form, result_summary: e.target.value })}
                 placeholder="e.g. Warriors won by 24 runs"
               />
-            </Form.Group>
+            </FloatingLabel>
           </Modal.Body>
           <Modal.Footer>
             <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>

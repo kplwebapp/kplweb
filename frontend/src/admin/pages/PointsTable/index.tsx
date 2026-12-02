@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Button, Form, Spinner, Table } from 'react-bootstrap'
+import { Alert, Button, FloatingLabel, Form, Spinner, Table } from 'react-bootstrap'
 import PageHeader, { AdminSection } from '@/admin/components/common/PageHeader'
 import { statsApi } from '@/services/api/publicApi'
 import { competitionApi, type PointsTableRow, type Season } from '@/services/api/competitionApi'
@@ -12,6 +12,20 @@ function sortByPointsDesc(rows: PointsTableRow[]) {
     if (b.points !== a.points) return b.points - a.points
     return Number(b.net_run_rate) - Number(a.net_run_rate)
   })
+}
+
+function NumberField({ id, label, value, step, onChange }: {
+  id: string
+  label: string
+  value: number
+  step?: string
+  onChange: (value: number) => void
+}) {
+  return (
+    <FloatingLabel controlId={id} label={label}>
+      <Form.Control type="number" placeholder={label} min={step ? undefined : 0} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </FloatingLabel>
+  )
 }
 
 function toEditable(rows: PointsTableRow[]): EditableRow[] {
@@ -112,7 +126,8 @@ export default function PointsTablePage() {
       {success && <Alert variant="success">{success}</Alert>}
 
       {seasons.length > 0 && (
-        <div className="mb-3" style={{ maxWidth: 280 }}>
+        <div className="mb-3" style={{ maxWidth: 320 }}>
+          <FloatingLabel controlId="points-season" label="Season">
           <Form.Select
             aria-label="Select season"
             value={selectedSeasonId ?? ''}
@@ -124,6 +139,7 @@ export default function PointsTablePage() {
               </option>
             ))}
           </Form.Select>
+          </FloatingLabel>
         </div>
       )}
 
@@ -151,69 +167,13 @@ export default function PointsTablePage() {
             {standings.map((row) => (
               <tr key={row._key}>
                 <td>{row.team_name}</td>
-                <td>
-                  <Form.Control
-                    type="number"
-                    size="sm"
-                    min={0}
-                    value={row.matches_played}
-                    onChange={(e) => updateRow(row._key, 'matches_played', Number(e.target.value))}
-                  />
-                </td>
-                <td>
-                  <Form.Control
-                    type="number"
-                    size="sm"
-                    min={0}
-                    value={row.matches_won}
-                    onChange={(e) => updateRow(row._key, 'matches_won', Number(e.target.value))}
-                  />
-                </td>
-                <td>
-                  <Form.Control
-                    type="number"
-                    size="sm"
-                    min={0}
-                    value={row.matches_lost}
-                    onChange={(e) => updateRow(row._key, 'matches_lost', Number(e.target.value))}
-                  />
-                </td>
-                <td>
-                  <Form.Control
-                    type="number"
-                    size="sm"
-                    min={0}
-                    value={row.matches_tied ?? 0}
-                    onChange={(e) => updateRow(row._key, 'matches_tied', Number(e.target.value))}
-                  />
-                </td>
-                <td>
-                  <Form.Control
-                    type="number"
-                    size="sm"
-                    min={0}
-                    value={row.matches_nr ?? 0}
-                    onChange={(e) => updateRow(row._key, 'matches_nr', Number(e.target.value))}
-                  />
-                </td>
-                <td>
-                  <Form.Control
-                    type="number"
-                    size="sm"
-                    min={0}
-                    value={row.points}
-                    onChange={(e) => updateRow(row._key, 'points', Number(e.target.value))}
-                  />
-                </td>
-                <td>
-                  <Form.Control
-                    type="number"
-                    size="sm"
-                    step="0.001"
-                    value={row.net_run_rate}
-                    onChange={(e) => updateRow(row._key, 'net_run_rate', Number(e.target.value))}
-                  />
-                </td>
+                <td><NumberField id={`${row._key}-played`} label="Played" value={row.matches_played} onChange={(value) => updateRow(row._key, 'matches_played', value)} /></td>
+                <td><NumberField id={`${row._key}-won`} label="Won" value={row.matches_won} onChange={(value) => updateRow(row._key, 'matches_won', value)} /></td>
+                <td><NumberField id={`${row._key}-lost`} label="Lost" value={row.matches_lost} onChange={(value) => updateRow(row._key, 'matches_lost', value)} /></td>
+                <td><NumberField id={`${row._key}-tied`} label="Tied" value={row.matches_tied ?? 0} onChange={(value) => updateRow(row._key, 'matches_tied', value)} /></td>
+                <td><NumberField id={`${row._key}-nr`} label="No result" value={row.matches_nr ?? 0} onChange={(value) => updateRow(row._key, 'matches_nr', value)} /></td>
+                <td><NumberField id={`${row._key}-points`} label="Points" value={row.points} onChange={(value) => updateRow(row._key, 'points', value)} /></td>
+                <td><NumberField id={`${row._key}-nrr`} label="NRR" step="0.001" value={row.net_run_rate} onChange={(value) => updateRow(row._key, 'net_run_rate', value)} /></td>
               </tr>
             ))}
           </tbody>

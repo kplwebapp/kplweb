@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Badge, Button, Card, Col, Form, Row, Spinner } from 'react-bootstrap'
+import { Alert, Badge, Button, Card, Col, FloatingLabel, Form, Row, Spinner } from 'react-bootstrap'
 import PageHeader, { AdminSection } from '@/admin/components/common/PageHeader'
 import { statsApi } from '@/services/api/publicApi'
 import {
@@ -186,6 +186,7 @@ export default function LiveScoringPage() {
 
       <Row className="g-3 mb-3">
         <Col md={4}>
+          <FloatingLabel controlId="live-season" label="Season">
           <Form.Select
             value={selectedSeasonId ?? ''}
             onChange={(e) => setSelectedSeasonId(Number(e.target.value))}
@@ -196,8 +197,10 @@ export default function LiveScoringPage() {
               </option>
             ))}
           </Form.Select>
+          </FloatingLabel>
         </Col>
         <Col md={8}>
+          <FloatingLabel controlId="live-match" label="Match">
           <Form.Select
             value={selectedMatchId ?? ''}
             onChange={(e) => setSelectedMatchId(Number(e.target.value))}
@@ -208,6 +211,7 @@ export default function LiveScoringPage() {
               </option>
             ))}
           </Form.Select>
+          </FloatingLabel>
         </Col>
       </Row>
 
@@ -224,14 +228,13 @@ export default function LiveScoringPage() {
                 <Badge bg={matchStatus === 'LIVE' ? 'danger' : 'secondary'}>{matchStatus}</Badge>
               </Card.Header>
               <Card.Body>
-                <Form.Group className="mb-4">
-                  <Form.Label>Match Status</Form.Label>
+                <FloatingLabel controlId="live-match-status" label="Match Status" className="mb-4">
                   <Form.Select value={matchStatus} onChange={(e) => setMatchStatus(e.target.value)}>
                     <option value="SCHEDULED">SCHEDULED</option>
                     <option value="LIVE">LIVE</option>
                     <option value="COMPLETED">COMPLETED</option>
                   </Form.Select>
-                </Form.Group>
+                </FloatingLabel>
 
                 {innings.map((inn, index) => {
                   const battingTeam =
@@ -243,44 +246,51 @@ export default function LiveScoringPage() {
                       <h6 className="mb-3">Innings {inn.innings_number} — {battingTeam}</h6>
                       <Row className="g-2">
                         <Col md={3}>
-                          <Form.Label>Runs</Form.Label>
-                          <Form.Control
-                            type="number"
-                            min={0}
-                            value={inn.total_runs}
-                            onChange={(e) => updateInnings(index, 'total_runs', Number(e.target.value))}
-                          />
+                          <FloatingLabel controlId={`inn-${index}-runs`} label="Runs">
+                            <Form.Control
+                              type="number"
+                              min={0}
+                              placeholder="Runs"
+                              value={inn.total_runs}
+                              onChange={(e) => updateInnings(index, 'total_runs', Number(e.target.value))}
+                            />
+                          </FloatingLabel>
                         </Col>
                         <Col md={3}>
-                          <Form.Label>Wickets</Form.Label>
-                          <Form.Control
-                            type="number"
-                            min={0}
-                            max={10}
-                            value={inn.total_wickets}
-                            onChange={(e) => updateInnings(index, 'total_wickets', Number(e.target.value))}
-                          />
+                          <FloatingLabel controlId={`inn-${index}-wickets`} label="Wickets">
+                            <Form.Control
+                              type="number"
+                              min={0}
+                              max={10}
+                              placeholder="Wickets"
+                              value={inn.total_wickets}
+                              onChange={(e) => updateInnings(index, 'total_wickets', Number(e.target.value))}
+                            />
+                          </FloatingLabel>
                         </Col>
                         <Col md={3}>
-                          <Form.Label>Overs</Form.Label>
-                          <Form.Control
-                            type="number"
-                            min={0}
-                            step={0.1}
-                            value={inn.total_overs}
-                            onChange={(e) => updateInnings(index, 'total_overs', Number(e.target.value))}
-                          />
+                          <FloatingLabel controlId={`inn-${index}-overs`} label="Overs">
+                            <Form.Control
+                              type="number"
+                              min={0}
+                              step={0.1}
+                              placeholder="Overs"
+                              value={inn.total_overs}
+                              onChange={(e) => updateInnings(index, 'total_overs', Number(e.target.value))}
+                            />
+                          </FloatingLabel>
                         </Col>
                         <Col md={3}>
-                          <Form.Label>Status</Form.Label>
-                          <Form.Select
-                            value={inn.status}
-                            onChange={(e) => updateInnings(index, 'status', e.target.value)}
-                          >
-                            <option value="NOT_STARTED">Not started</option>
-                            <option value="IN_PROGRESS">In progress</option>
-                            <option value="COMPLETED">Completed</option>
-                          </Form.Select>
+                          <FloatingLabel controlId={`inn-${index}-status`} label="Status">
+                            <Form.Select
+                              value={inn.status}
+                              onChange={(e) => updateInnings(index, 'status', e.target.value)}
+                            >
+                              <option value="NOT_STARTED">Not started</option>
+                              <option value="IN_PROGRESS">In progress</option>
+                              <option value="COMPLETED">Completed</option>
+                            </Form.Select>
+                          </FloatingLabel>
                         </Col>
                       </Row>
                       <div className="mt-2 text-muted small">

@@ -21,7 +21,7 @@ const env = {
   },
   /** Sign-out after this many minutes with no activity (API or client idle). */
   sessionIdleTimeoutMinutes: Math.max(1, Number(process.env.SESSION_IDLE_TIMEOUT_MINUTES) || 15),
-  corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:5173')
+  corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:5173,http://localhost:5174')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean),

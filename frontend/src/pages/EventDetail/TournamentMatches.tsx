@@ -1,7 +1,8 @@
 import { Badge, Card, Col, Nav, Row } from 'react-bootstrap'
+import { Link } from 'react-router-dom'
 import EmptyState from '@/components/tournament/EmptyState'
 import TeamBadge from '@/components/tournament/TeamBadge'
-import { STAGE_LABELS, type TournamentMatch } from '@/services/api/tournamentApi'
+import { STAGE_LABELS, type TournamentMatch, type TournamentTeam } from '@/services/api/tournamentApi'
 import { formatEventDateRange } from '@/utils/eventDate'
 import { useMemo, useState } from 'react'
 
@@ -33,11 +34,21 @@ function scoreText(match: TournamentMatch) {
   return null
 }
 
-function MatchCard({ match }: { match: TournamentMatch }) {
+function MatchCard({
+  match,
+  teamsById,
+  scoresPath,
+}: {
+  match: TournamentMatch
+  teamsById: Map<number, TournamentTeam>
+  scoresPath?: string
+}) {
   const scores = scoreText(match)
+  const team1Logo = teamsById.get(match.team1_id)?.team_logo ?? null
+  const team2Logo = teamsById.get(match.team2_id)?.team_logo ?? null
   return (
     <Card className="border-0 shadow-sm h-100">
-      <Card.Body>
+      <Card.Body className="d-flex flex-column">
         <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
           <div className="small text-muted">
             {STAGE_LABELS[match.stage]} · {whenText(match)}
@@ -48,20 +59,25 @@ function MatchCard({ match }: { match: TournamentMatch }) {
         <div className="d-flex flex-column gap-2">
           <div className="d-flex align-items-center justify-content-between gap-2">
             <div className="d-flex align-items-center gap-2 min-w-0">
-              <TeamBadge name={match.team1_name} size={28} />
+              <TeamBadge name={match.team1_name} logo={team1Logo} size={28} />
               <span className="fw-semibold text-truncate">{match.team1_name}</span>
             </div>
             {scores && <strong className="text-nowrap">{scores.team1}</strong>}
           </div>
           <div className="d-flex align-items-center justify-content-between gap-2">
             <div className="d-flex align-items-center gap-2 min-w-0">
-              <TeamBadge name={match.team2_name} size={28} />
+              <TeamBadge name={match.team2_name} logo={team2Logo} size={28} />
               <span className="fw-semibold text-truncate">{match.team2_name}</span>
             </div>
             {scores && <strong className="text-nowrap">{scores.team2}</strong>}
           </div>
         </div>
         {match.summary && <p className="small text-muted mb-0 mt-3">{match.summary}</p>}
+        {scoresPath && (
+          <Link to={`${scoresPath}/${match.match_id}`} className="btn btn-outline-primary btn-sm mt-3">
+            View score
+          </Link>
+        )}
       </Card.Body>
     </Card>
   )
@@ -69,11 +85,14 @@ function MatchCard({ match }: { match: TournamentMatch }) {
 
 type Props = {
   matches: TournamentMatch[]
+  teams?: TournamentTeam[]
   upcoming: boolean
   finished: boolean
+  scoresPath?: string
 }
 
-export default function TournamentMatches({ matches, upcoming, finished }: Props) {
+export default function TournamentMatches({ matches, teams = [], upcoming, finished, scoresPath }: Props) {
+  const teamsById = useMemo(() => new Map(teams.map((team) => [team.team_id, team])), [teams])
   const [filter, setFilter] = useState<MatchFilter>('all')
 
   const counts = useMemo(() => ({
@@ -122,7 +141,7 @@ export default function TournamentMatches({ matches, upcoming, finished }: Props
             <Row className="g-3">
               {visible.map((match) => (
                 <Col key={match.match_id} md={6} lg={4}>
-                  <MatchCard match={match} />
+                  <MatchCard match={match} teamsById={teamsById} scoresPath={scoresPath} />
                 </Col>
               ))}
             </Row>

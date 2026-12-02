@@ -64,6 +64,10 @@ const renderErrorPage = ({ statusCode = 500, message, code }) => {
 
 /** True when the client likely wants HTML rather than a JSON API envelope. */
 const wantsHtml = (req) => {
+  // SPA / fetch clients hit /api/* — always return JSON there, even when Accept is */*.
+  const path = String(req.originalUrl || req.url || '');
+  if (path.startsWith('/api')) return false;
+
   const accept = String(req.headers.accept || '');
   if (accept.includes('application/json') && !accept.includes('text/html')) return false;
   if (accept.includes('text/html')) return true;

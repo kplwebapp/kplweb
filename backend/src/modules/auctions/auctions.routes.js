@@ -64,7 +64,7 @@ router.post('/manage/:auctionId/status/complete', ...operate, c.transition('comp
 router.post('/manage/:auctionId/live/next', ...operate, validate(v.nextPlayerSchema), c.nextPlayer);
 router.post('/manage/:auctionId/live/bid', ...operate, validate(v.bidSchema), c.bid);
 router.post('/manage/:auctionId/live/assign', ...operate, validate(v.assignPlayerSchema), c.assignPlayer);
-router.post('/manage/:auctionId/live/sold', ...operate, validate(v.lotRefSchema), c.sell);
+router.post('/manage/:auctionId/live/sold', ...operate, validate(v.sellSchema), c.sell);
 router.post('/manage/:auctionId/live/unsold', ...operate, validate(v.lotRefSchema), c.unsold);
 // Corrections are audited and need manage.
 router.post('/manage/:auctionId/live/restart-bidding', ...manage, validate(v.lotRefWithReasonSchema), c.restartBidding);

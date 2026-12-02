@@ -72,6 +72,18 @@ const ADMIN_PANEL_AREAS = Object.freeze([
     description: 'Approve members and profile changes',
     permissions: ['users:read', 'users:write'],
   },
+  {
+    key: 'organizations',
+    label: 'Organizations',
+    description: 'Cricket organizations and their administrators',
+    permissions: ['organizations:read', 'organizations:write'],
+  },
+  {
+    key: 'registrations',
+    label: 'Player registrations',
+    description: 'Review and approve tournament registrations',
+    permissions: ['registrations:read', 'registrations:approve'],
+  },
 ]);
 
 const permissionsForAreas = (areaKeys) => {

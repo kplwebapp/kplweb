@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useState, useCallback, type ReactNode } from 'react';
 import { authApi, type AuthUser } from '../services/api/authApi';
-import { useIdleSession } from '../hooks/useIdleSession';
+import { MEMBER_SESSION_WARN_SECONDS, useIdleSession } from '../hooks/useIdleSession';
 import SessionTimeoutModal from '../components/SessionTimeoutModal/SessionTimeoutModal';
 import { isAdminArea } from '../utils/adminSession';
 
@@ -58,11 +58,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const endMemberSession = useCallback(() => {
     setIdleWarning(false);
     void logout().then(() => {
-      window.location.href = '/session-expired';
+      // Public site: after idle timeout, land on the homepage.
+      window.location.href = '/';
     });
   }, [logout]);
 
   const { stayLoggedIn } = useIdleSession(memberIdleEnabled, {
+    warnSeconds: MEMBER_SESSION_WARN_SECONDS,
     onWarn: (secondsLeft) => {
       setIdleSecondsLeft(secondsLeft);
       setIdleWarning(true);
@@ -89,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         secondsLeft={idleSecondsLeft}
         onStay={handleStayLoggedIn}
         onSignOut={endMemberSession}
+        homeOnSignOut
       />
     </AuthContext.Provider>
   );

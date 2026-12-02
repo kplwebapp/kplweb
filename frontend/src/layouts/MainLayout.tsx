@@ -40,6 +40,7 @@ export default function MainLayout({ navigate, children }: Props) {
     <div
       className={isDark ? 'app-shell theme-dark' : 'app-shell theme-light'}
       data-theme={isDark ? 'theme-dark' : 'theme-light'}
+      data-bs-theme={isDark ? 'dark' : 'light'}
     >
       <Topbar onToggleTheme={handleToggleTheme} onSetTheme={setTheme} isDark={isDark} />
       <Header navigate={navigate} isDark={isDark} />

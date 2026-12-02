@@ -10,6 +10,7 @@ const API_ROUTES = Object.freeze({
   STATS: '/api/stats',
   DASHBOARD: '/api/dashboard',
   NOTIFICATIONS: '/api/notifications',
+  ADMIN: '/api/v1/admin',
 });
 
 module.exports = { API_ROUTES };

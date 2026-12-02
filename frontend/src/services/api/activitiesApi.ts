@@ -31,6 +31,12 @@ export interface Activity {
   image_url: string | null;
   /** Cricket tournaments: when true, this event can be linked to an auction. */
   requires_auction: boolean;
+  /** When true, players must pay before organisers confirm registration. */
+  requires_payment: boolean;
+  registration_fee: number | null;
+  payment_upi_id: string | null;
+  payment_account_name: string | null;
+  payment_account_details: string | null;
   is_archived: boolean;
 }
 
@@ -42,12 +48,25 @@ export type ActivityInput = {
   end_date: string;
   venue: string;
   requires_auction?: boolean;
+  requires_payment?: boolean;
+  registration_fee?: number | null;
+  payment_upi_id?: string | null;
+  payment_account_name?: string | null;
+  payment_account_details?: string | null;
 };
 
 export interface RegisteredPlayer {
   registration_id: number;
   status: string;
   registered_at: string;
+  payment_required?: boolean;
+  payment_amount?: number | null;
+  payment_status?: string;
+  payment_method?: string | null;
+  payment_reference?: string | null;
+  payment_submitted_at?: string | null;
+  payment_confirmed_at?: string | null;
+  admin_note?: string | null;
   user_id: number;
   first_name: string | null;
   last_name: string | null;
@@ -120,5 +139,17 @@ export const adminActivitiesApi = {
   listRegistrations: (id: number) =>
     apiClient.get<ApiEnvelope<{ tournament: Activity; players: RegisteredPlayer[] }>>(
       `/events/${id}/registrations`,
+    ),
+
+  confirmRegistration: (eventId: number, registrationId: number, note?: string) =>
+    apiClient.patch<ApiEnvelope<RegisteredPlayer>>(
+      `/events/${eventId}/registrations/${registrationId}/confirm`,
+      { note: note || null },
+    ),
+
+  rejectRegistration: (eventId: number, registrationId: number, note?: string) =>
+    apiClient.patch<ApiEnvelope<RegisteredPlayer>>(
+      `/events/${eventId}/registrations/${registrationId}/reject`,
+      { note: note || null },
     ),
 };

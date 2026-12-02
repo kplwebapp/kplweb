@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Badge, Button, Card, Col, Form, Pagination, Row, Spinner, Table } from 'react-bootstrap'
+import { Alert, Badge, Button, Card, Col, FloatingLabel, Form, Pagination, Row, Spinner, Table } from 'react-bootstrap'
 import { useReloadable } from '@/admin/hooks/useReloadable'
 import { auctionAdminApi, type AuctionLot } from '@/services/api/auctionApi'
 import { LOT_STATUS_LABEL, LOT_STATUS_VARIANT, formatPoints, playerStyle } from '@/utils/auctionText'
@@ -94,8 +94,10 @@ function CandidatesCard({ detail, auctionId, run }: TabProps) {
           <p className="text-muted mb-0">Every registered player is already in the pool.</p>
         ) : (
           <>
-            <Form.Control size="sm" className="mb-2" placeholder="Search name or vibhaag" value={search}
-              aria-label="Search registered players" onChange={(e) => setSearch(e.target.value)} />
+            <FloatingLabel controlId="candidate-search" label="Search name or vibhaag" className="mb-2">
+              <Form.Control placeholder="Search name or vibhaag" value={search}
+                aria-label="Search registered players" onChange={(e) => setSearch(e.target.value)} />
+            </FloatingLabel>
             <div className="d-flex justify-content-between small mb-1">
               <Button variant="link" size="sm" className="p-0" onClick={() => setSelected(new Set(visible.map(candidateKey)))}>
                 Select all shown
@@ -120,15 +122,14 @@ function CandidatesCard({ detail, auctionId, run }: TabProps) {
               })}
               {visible.length === 0 && <p className="text-muted small p-2 mb-0">No matches.</p>}
             </div>
-            <Form.Group className="mb-3" controlId="candidate-category">
-              <Form.Label className="small">Category for the added players</Form.Label>
-              <Form.Select size="sm" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+            <FloatingLabel controlId="candidate-category" label="Category for the added players" className="mb-3">
+              <Form.Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
                 <option value="">Decide later</option>
                 {detail.categories.map((c) => (
                   <option key={c.auction_category_id} value={c.auction_category_id}>{c.name}</option>
                 ))}
               </Form.Select>
-            </Form.Group>
+            </FloatingLabel>
             <Button className="w-100" disabled={busy || selected.size === 0} onClick={add}>
               Add to pool{selected.size ? ` (${selected.size})` : ''}
             </Button>
@@ -224,15 +225,19 @@ function PoolCard({ detail, auctionId, run, ask, editable }: TabProps & { editab
       <Card.Header className="bg-white d-flex flex-wrap gap-2 justify-content-between align-items-center">
         <span className="fw-semibold">Player pool ({counts.all})</span>
         <div className="d-flex gap-2">
-          <Form.Control size="sm" placeholder="Search" value={search} aria-label="Search the pool"
-            onChange={(e) => setSearch(e.target.value)} style={{ width: 160 }} />
-          <Form.Select size="sm" value={filter} aria-label="Filter players" onChange={(e) => setFilter(e.target.value)} className="w-auto">
+          <FloatingLabel controlId="pool-search" label="Search">
+            <Form.Control placeholder="Search" value={search} aria-label="Search the pool"
+              onChange={(e) => setSearch(e.target.value)} style={{ width: 180 }} />
+          </FloatingLabel>
+          <FloatingLabel controlId="pool-filter" label="Filter">
+          <Form.Select value={filter} aria-label="Filter players" onChange={(e) => setFilter(e.target.value)}>
             <option value="all">All in pool</option>
             <option value="PENDING">Waiting</option>
             <option value="SOLD">Sold</option>
             <option value="UNSOLD">Unsold</option>
             <option value="uncategorised">No category</option>
           </Form.Select>
+          </FloatingLabel>
         </div>
       </Card.Header>
       <Card.Body className="p-0">
@@ -268,13 +273,15 @@ function PoolCard({ detail, auctionId, run, ask, editable }: TabProps & { editab
                     </td>
                     <td>
                       {changeable && categories.length ? (
-                        <Form.Select size="sm" value={lot.auction_category_id ?? ''} aria-label={`${lot.player_name} category`}
+                        <FloatingLabel controlId={`lot-category-${lot.lot_id}`} label="Category">
+                        <Form.Select value={lot.auction_category_id ?? ''} aria-label={`${lot.player_name} category`}
                           onChange={(e) => update(lot, { auction_category_id: e.target.value ? Number(e.target.value) : null }, 'Category saved.')}>
                           <option value="">—</option>
                           {categories.map((c) => (
                             <option key={c.auction_category_id} value={c.auction_category_id}>{c.name}</option>
                           ))}
                         </Form.Select>
+                        </FloatingLabel>
                       ) : (
                         lot.category_name ?? lot.player_role ?? '—'
                       )}

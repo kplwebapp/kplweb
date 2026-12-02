@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Container, Table, Form, Spinner } from 'react-bootstrap'
+import { Container, FloatingLabel, Form, Spinner, Table } from 'react-bootstrap'
 import EmptyState from '@/components/tournament/EmptyState'
 import TeamBadge from '@/components/tournament/TeamBadge'
 import { statsApi, type PointsTableRow, type Season } from '@/services/api/publicApi'
@@ -66,7 +66,8 @@ export default function PointsTable() {
             </EmptyState>
           ) : (
             <>
-              <div className="points-table__season-select mb-3">
+              <div className="points-table__season-select mb-3" style={{ maxWidth: 320 }}>
+                <FloatingLabel controlId="home-season" label="Season">
                 <Form.Select
                   aria-label="Select season"
                   value={selectedSeasonId ?? ''}
@@ -78,6 +79,7 @@ export default function PointsTable() {
                     </option>
                   ))}
                 </Form.Select>
+                </FloatingLabel>
               </div>
 
               <div className="shadow-sm border-0 table-card">

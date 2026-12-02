@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Button, Form, Modal } from 'react-bootstrap'
+import { Alert, Button, FloatingLabel, Form, Modal } from 'react-bootstrap'
 
 export type ConfirmRequest = {
   title: string
@@ -46,19 +46,23 @@ function ConfirmBody({ request, onHide }: { request: ConfirmRequest; onHide: () 
       <Modal.Body>
         <div className="mb-3">{request.body}</div>
         {needsReason && (
-          <Form.Group controlId="confirm-reason">
-            <Form.Label>Reason (saved in the auction history)</Form.Label>
-            <Form.Control
-              as="textarea"
-              rows={2}
-              maxLength={500}
-              value={reason}
-              autoFocus
-              isInvalid={touched && reasonInvalid}
-              onChange={(e) => setReason(e.target.value)}
-            />
-            <Form.Control.Feedback type="invalid">Please give a reason.</Form.Control.Feedback>
-          </Form.Group>
+          <>
+            <FloatingLabel controlId="confirm-reason" label="Reason (saved in the auction history)">
+              <Form.Control
+                as="textarea"
+                style={{ height: '80px' }}
+                maxLength={500}
+                value={reason}
+                autoFocus
+                isInvalid={touched && reasonInvalid}
+                placeholder="Reason"
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </FloatingLabel>
+            {touched && reasonInvalid && (
+              <div className="invalid-feedback d-block">Please give a reason.</div>
+            )}
+          </>
         )}
         {busy && <Alert variant="light" className="mb-0 mt-3 py-2 small">Working…</Alert>}
       </Modal.Body>

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Alert, Badge, Button, Form, InputGroup, Table } from 'react-bootstrap'
+import { Alert, Badge, Button, FloatingLabel, Form, InputGroup, Table } from 'react-bootstrap'
 import PageHeader, { AdminSection } from '@/admin/components/common/PageHeader'
 import { KIND_LABELS, categoryIcon } from '@/admin/config/sidebar'
 import { useAdminContext } from '@/admin/context'
@@ -73,15 +73,17 @@ export default function CategoriesPage({ kind }: { kind: ActivityKind }) {
 
       <Form onSubmit={handleAdd} className="mb-3" style={{ maxWidth: 480 }}>
         <InputGroup>
-          <Form.Control
-            placeholder={kind === 'TOURNAMENT' ? 'e.g. Badminton' : 'e.g. Cultural Night'}
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            maxLength={100}
-            disabled={busy}
-            required
-            pattern=".*\S.*"
-          />
+          <FloatingLabel controlId="new-category" label="Category name">
+            <Form.Control
+              placeholder="Category name"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              maxLength={100}
+              disabled={busy}
+              required
+              pattern=".*\S.*"
+            />
+          </FloatingLabel>
           <Button type="submit" disabled={busy}>Add category</Button>
         </InputGroup>
       </Form>
@@ -106,14 +108,17 @@ export default function CategoriesPage({ kind }: { kind: ActivityKind }) {
               </td>
               <td>
                 {editingId === category.category_id ? (
-                  <InputGroup size="sm">
-                    <Form.Control
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveEdit(category) } }}
-                      maxLength={100}
-                      autoFocus
-                    />
+                  <InputGroup>
+                    <FloatingLabel controlId={`edit-category-${category.category_id}`} label="Category name">
+                      <Form.Control
+                        placeholder="Category name"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveEdit(category) } }}
+                        maxLength={100}
+                        autoFocus
+                      />
+                    </FloatingLabel>
                     <Button variant="primary" disabled={busy} onClick={() => saveEdit(category)}>Save</Button>
                     <Button variant="outline-secondary" onClick={() => setEditingId(null)}>Cancel</Button>
                   </InputGroup>

@@ -19,6 +19,7 @@ export class ApiClient {
 
   async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const headers: Record<string, string> = {
+      Accept: 'application/json',
       ...(options.headers as Record<string, string>),
     };
 
@@ -31,14 +32,29 @@ export class ApiClient {
     if (token) headers.Authorization = `Bearer ${token}`;
 
     const response = await fetch(`${this.baseUrl}${endpoint}`, { ...options, headers });
-    const data = await response.json();
+    const raw = await response.text();
+    let data: { message?: string } = {};
+    if (raw) {
+      try {
+        data = JSON.parse(raw) as { message?: string };
+      } catch {
+        if (response.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+        throw new Error(
+          response.ok
+            ? 'Unexpected response from server.'
+            : response.status === 401
+              ? 'Please sign in again.'
+              : `Request failed (${response.status}).`,
+        );
+      }
+    }
 
     if (!response.ok) {
       if (response.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
       throw new Error(data.message || 'Request failed');
     }
 
-    return data;
+    return data as T;
   }
 
   get<T>(endpoint: string) {

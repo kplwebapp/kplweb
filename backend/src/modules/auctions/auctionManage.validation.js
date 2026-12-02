@@ -78,6 +78,8 @@ const optionalReasonSchema = Joi.object({ reason: Joi.string().trim().max(500).a
 
 const lotRefSchema = Joi.object({ lot_id: id.required() });
 const lotRefWithReasonSchema = lotRefSchema.keys({ reason: Joi.string().trim().min(3).max(500).required() });
+/** Sell to the highest bidder, or to a specific team that already bid this round. */
+const sellSchema = Joi.object({ lot_id: id.required(), team_id: id.optional() });
 const nextPlayerSchema = Joi.object({ lot_id: id.allow(null) });
 
 const bidSchema = Joi.object({
@@ -104,6 +106,7 @@ module.exports = {
   optionalReasonSchema,
   lotRefSchema,
   lotRefWithReasonSchema,
+  sellSchema,
   nextPlayerSchema,
   bidSchema,
   assignPlayerSchema,

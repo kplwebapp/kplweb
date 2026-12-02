@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Alert, Button, Card, Col, Form, Row, Spinner } from 'react-bootstrap'
+import { Alert, Button, Card, Col, FloatingLabel, Form, Row, Spinner } from 'react-bootstrap'
 import {
   Bar,
   BarChart,
@@ -254,9 +254,9 @@ function TournamentVibhaagCard({ tournaments }: { tournaments: TournamentVibhaag
       subtitle="Players registered by vibhaag"
       actions={
         selected && (
+          <FloatingLabel controlId="dashboard-tournament" label="Tournament">
           <Form.Select
-            size="sm"
-            className="dashboard-select w-auto"
+            className="dashboard-select"
             aria-label="Tournament"
             value={selected.event_id}
             onChange={(e) => setSelectedId(Number(e.target.value))}
@@ -265,6 +265,7 @@ function TournamentVibhaagCard({ tournaments }: { tournaments: TournamentVibhaag
               <option key={t.event_id} value={t.event_id}>{tournamentLabel(t)}</option>
             ))}
           </Form.Select>
+          </FloatingLabel>
         )
       }
     >

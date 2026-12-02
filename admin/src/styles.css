@@ -1,0 +1,169 @@
+/* WCAG 2.2 AA: 4.5:1 for text, 3:1 for control boundaries, in both color schemes. */
+:root,
+[data-bs-theme='light'] {
+  color-scheme: light;
+  --bs-body-bg: #f8fafc;
+  --bs-body-color: #111827;
+  --bs-emphasis-color: #111827;
+  --bs-secondary-color: #4b5563;
+  --bs-tertiary-color: #4b5563;
+  --bs-primary: #000066;
+  --bs-primary-rgb: 0, 0, 102;
+  --bs-link-color: #0040c1;
+  --bs-link-hover-color: #0036b8;
+  --bs-border-color: #6b7280;
+  --bs-focus-ring-color: #0040c1;
+  --kpl-accent-text: #7a5c00;
+  --kpl-chart: #000066;
+  --bs-card-bg: #ffffff;
+  --bs-card-color: #111827;
+  --bs-card-border-color: #6b7280;
+}
+
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+  --bs-body-bg: #0b1026;
+  --bs-body-color: #f8fafc;
+  --bs-emphasis-color: #f8fafc;
+  --bs-secondary-color: #cbd5e1;
+  --bs-tertiary-color: #cbd5e1;
+  --bs-secondary-bg: #121a3a;
+  --bs-tertiary-bg: #1a2448;
+  --bs-primary: #c5d4ff;
+  --bs-primary-rgb: 197, 212, 255;
+  --bs-link-color: #c5d4ff;
+  --bs-link-hover-color: #e4ebff;
+  --bs-border-color: #8b9cc8;
+  --bs-focus-ring-color: #c5d4ff;
+  --kpl-accent-text: #ffe08a;
+  --kpl-chart: #c5d4ff;
+  --bs-card-bg: #121a3a;
+  --bs-card-color: #f8fafc;
+  --bs-card-border-color: #8b9cc8;
+  --bs-modal-bg: #121a3a;
+  --bs-modal-color: #f8fafc;
+  --bs-dropdown-bg: #121a3a;
+  --bs-dropdown-color: #f8fafc;
+  --bs-dropdown-link-color: #f8fafc;
+  --bs-dropdown-link-hover-bg: #1a2448;
+  --bs-dropdown-link-hover-color: #ffffff;
+}
+
+[data-bs-theme='light'] .btn-primary {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: #000066;
+  --bs-btn-border-color: #000066;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #00004d;
+  --bs-btn-hover-border-color: #00004d;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #000033;
+  --bs-btn-active-border-color: #000033;
+  --bs-btn-disabled-color: #ffffff;
+  --bs-btn-disabled-bg: #000066;
+  --bs-btn-disabled-border-color: #000066;
+}
+
+[data-bs-theme='light'] .btn-outline-primary {
+  --bs-btn-color: #000066;
+  --bs-btn-border-color: #000066;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #000066;
+  --bs-btn-hover-border-color: #000066;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #000066;
+  --bs-btn-active-border-color: #000066;
+}
+
+[data-bs-theme='dark'] .btn-primary {
+  --bs-btn-color: #0b1026;
+  --bs-btn-bg: #c5d4ff;
+  --bs-btn-border-color: #c5d4ff;
+  --bs-btn-hover-color: #0b1026;
+  --bs-btn-hover-bg: #e4ebff;
+  --bs-btn-hover-border-color: #e4ebff;
+  --bs-btn-active-color: #0b1026;
+  --bs-btn-active-bg: #a8c0ff;
+  --bs-btn-active-border-color: #a8c0ff;
+  --bs-btn-disabled-color: #0b1026;
+  --bs-btn-disabled-bg: #c5d4ff;
+  --bs-btn-disabled-border-color: #c5d4ff;
+}
+
+[data-bs-theme='dark'] .btn-outline-primary {
+  --bs-btn-color: #c5d4ff;
+  --bs-btn-border-color: #c5d4ff;
+  --bs-btn-hover-color: #0b1026;
+  --bs-btn-hover-bg: #c5d4ff;
+  --bs-btn-hover-border-color: #c5d4ff;
+  --bs-btn-active-color: #0b1026;
+  --bs-btn-active-bg: #c5d4ff;
+  --bs-btn-active-border-color: #c5d4ff;
+}
+
+.text-accent {
+  color: var(--kpl-accent-text) !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bs-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.admin-sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background: #000033;
+}
+
+.admin-sidebar.collapsed {
+  width: 76px;
+}
+
+.admin-sidebar .nav-link {
+  color: #e8eeff;
+  border-radius: 0.5rem;
+}
+
+.admin-sidebar .nav-link.active,
+.admin-sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.admin-sidebar.collapsed .nav-label,
+.admin-sidebar.collapsed .brand-name {
+  display: none;
+}
+
+.search-panel {
+  position: absolute;
+  z-index: 20;
+  width: 100%;
+  max-height: 280px;
+  overflow: auto;
+}
+
+@media (max-width: 800px) {
+  .admin-frame {
+    flex-direction: column;
+  }
+
+  .admin-sidebar,
+  .admin-sidebar.collapsed {
+    width: 100%;
+  }
+
+  .admin-sidebar .nav {
+    flex-direction: row !important;
+    overflow: auto;
+  }
+}
+
+@media print {
+  .admin-sidebar,
+  .admin-topbar,
+  .no-print {
+    display: none !important;
+  }
+}

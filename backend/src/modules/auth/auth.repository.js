@@ -36,15 +36,28 @@ const createUser = async ({
   email,
   passwordHash,
   mobile,
+  gender,
   dob,
   vibhaag,
   bloodGroup,
 }) => {
   const { rows } = await pool.query(
-    `INSERT INTO users (first_name, middle_name, last_name, full_name, email, password_hash, mobile, dob, vibhaag, blood_group, is_active)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, FALSE)
-     RETURNING user_id, first_name, middle_name, last_name, full_name, email, mobile, dob, vibhaag, blood_group, is_active, created_at`,
-    [firstName, middleName || null, lastName, fullName, email, passwordHash, mobile || null, dob || null, vibhaag || null, bloodGroup || null]
+    `INSERT INTO users (first_name, middle_name, last_name, full_name, email, password_hash, mobile, gender, dob, vibhaag, blood_group, is_active)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, FALSE)
+     RETURNING user_id, first_name, middle_name, last_name, full_name, email, mobile, gender, dob, vibhaag, blood_group, is_active, created_at`,
+    [
+      firstName,
+      middleName || null,
+      lastName,
+      fullName,
+      email,
+      passwordHash,
+      mobile || null,
+      gender || null,
+      dob || null,
+      vibhaag || null,
+      bloodGroup || null,
+    ]
   );
   return rows[0];
 };

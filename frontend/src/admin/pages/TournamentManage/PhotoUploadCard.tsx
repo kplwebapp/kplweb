@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { Alert, Button, Card, CloseButton, Form } from 'react-bootstrap'
+import { Alert, Button, Card, CloseButton, FloatingLabel, Form } from 'react-bootstrap'
 import { tournamentAdminApi } from '@/services/api/tournamentApi'
 import { ACTIVITY_IMAGE_ACCEPT, validateActivityImage } from '@/utils/activityImage'
 
@@ -118,14 +118,15 @@ export default function PhotoUploadCard({ tournamentId, disabled, onBusyChange, 
             </>
           )}
 
-          <Form.Control
-            className="mb-2"
-            placeholder="Caption for these photos (optional)"
-            value={caption}
-            maxLength={300}
-            disabled={blocked}
-            onChange={(e) => setCaption(e.target.value)}
-          />
+          <FloatingLabel controlId="photo-caption" label="Caption for these photos (optional)" className="mb-2">
+            <Form.Control
+              placeholder="Caption for these photos (optional)"
+              value={caption}
+              maxLength={300}
+              disabled={blocked}
+              onChange={(e) => setCaption(e.target.value)}
+            />
+          </FloatingLabel>
           <Button type="submit" size="sm" disabled={files.length === 0 || blocked}>
             {uploading
               ? 'Uploading…'
