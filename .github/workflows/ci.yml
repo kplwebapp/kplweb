@@ -48,3 +48,7 @@ jobs:
           DB_PASSWORD: test_password
           JWT_SECRET: ci-test-secret
           JWT_REFRESH_SECRET: ci-test-refresh-secret
+          # Match production so Vite embeds a real API base URL during CI builds.
+          VITE_API_URL: https://kplweb-api.onrender.com/api
+          VITE_SESSION_IDLE_MINUTES: '15'
+          VITE_SESSION_WARN_SECONDS: '60'

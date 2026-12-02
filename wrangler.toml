@@ -1,0 +1,17 @@
+# Cloudflare Pages — https://kplweb.pages.dev
+# Connected to GitHub (kplwebapp/kplweb). Pushes to main deploy automatically
+# via .github/workflows/deploy-pages.yml (and/or the Pages Git integration).
+name = "kplweb"
+pages_build_output_dir = "frontend/dist"
+compatibility_date = "2026-10-13"
+
+# Available to both Git builds and Direct Uploads.
+[vars]
+VITE_API_URL = "https://kplweb-api.onrender.com/api"
+VITE_SESSION_IDLE_MINUTES = "15"
+VITE_SESSION_WARN_SECONDS = "60"
+
+[env.production.vars]
+VITE_API_URL = "https://kplweb-api.onrender.com/api"
+VITE_SESSION_IDLE_MINUTES = "15"
+VITE_SESSION_WARN_SECONDS = "60"

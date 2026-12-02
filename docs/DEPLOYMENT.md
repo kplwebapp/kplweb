@@ -83,20 +83,39 @@ server {
 
 ## 5. CI/CD (GitHub Actions)
 
+### Frontend → Cloudflare Pages (automatic)
+
+On every push to `main`, `.github/workflows/deploy-pages.yml` builds the Vite app and deploys to **https://kplweb.pages.dev**.
+
+Required GitHub repository secrets:
+
+| Secret | Where to get it |
+|--------|-----------------|
+| `CLOUDFLARE_API_TOKEN` | [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens) — create a token with **Account → Cloudflare Pages → Edit** |
+| `CLOUDFLARE_ACCOUNT_ID` | `02f99c09650fd44d2e2909b288f61a92` (Workers & Pages → Overview) |
+
+The Pages project is also linked to the GitHub repo; keep dashboard build settings as:
+
+- **Build command:** `npm install && npm run build -w @kpl/frontend`
+- **Output directory:** `frontend/dist`
+- **Env var:** `VITE_API_URL=https://kplweb-api.onrender.com/api`
+
+Do **not** set `SKIP_DEPENDENCY_INSTALL` — that breaks Git builds.
+
+### CI checks
+
 See `.github/workflows/ci.yml`:
 
 1. Checkout
 2. Install workspaces
 3. Lint frontend
 4. Build all packages
-5. (Extend) Run tests, deploy to staging
 
-**Recommended pipeline:**
+**Pipeline:**
 
 ```
-PR → lint + test + build
-main → deploy staging
-tag v* → deploy production
+PR → lint + build
+main → Cloudflare Pages deploy (kplweb.pages.dev)
 ```
 
 ## 6. File Uploads
