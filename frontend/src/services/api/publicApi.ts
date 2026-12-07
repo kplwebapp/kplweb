@@ -40,8 +40,19 @@ export const statsApi = {
       `/stats/points-table${seasonId ? `?seasonId=${seasonId}` : ''}`
     ),
 
-  getPlayerStats: () => apiClient.get('/stats/players'),
-  getTeamStats: () => apiClient.get('/stats/teams'),
+  getPlayerStats: () =>
+    apiClient.get<ApiEnvelope<PlayerStatRow[]>>('/stats/players'),
+  getTeamStats: () => apiClient.get<ApiEnvelope<unknown[]>>('/stats/teams'),
+};
+
+export type PlayerStatRow = {
+  player_id?: number;
+  player_name?: string;
+  full_name?: string;
+  team_name?: string | null;
+  matches?: number;
+  runs?: number;
+  wickets?: number;
 };
 
 export const matchesApi = {

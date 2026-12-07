@@ -2,20 +2,10 @@ import { useEffect, useState } from 'react'
 import { Row, Col, Card, Spinner, Alert } from 'react-bootstrap'
 import PageShell from '@/components/common/PageShell'
 import EmptyState from '@/components/tournament/EmptyState'
-import { statsApi } from '@/services/api/publicApi'
-
-type PlayerStat = {
-  player_id?: number
-  player_name?: string
-  full_name?: string
-  team_name?: string | null
-  matches?: number
-  runs?: number
-  wickets?: number
-}
+import { statsApi, type PlayerStatRow } from '@/services/api/publicApi'
 
 export default function Statistics() {
-  const [rows, setRows] = useState<PlayerStat[] | null>(null)
+  const [rows, setRows] = useState<PlayerStatRow[] | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -24,7 +14,7 @@ export default function Statistics() {
       .getPlayerStats()
       .then((res) => {
         if (!cancelled) {
-          setRows((res.data as PlayerStat[]) ?? [])
+          setRows(res.data ?? [])
           setError('')
         }
       })
