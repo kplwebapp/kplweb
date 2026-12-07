@@ -316,11 +316,15 @@
     flex-basis: auto;
     transform: translateX(-100%);
     box-shadow: none;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .admin-shell--drawer-open .admin-sidebar {
     transform: translateX(0);
     box-shadow: 0 0 2rem rgba(0, 0, 0, 0.35);
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .admin-overlay {

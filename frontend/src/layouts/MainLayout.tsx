@@ -3,6 +3,8 @@ import Topbar from '../components/Topbar/Topbar'
 import Header from '../components/Header/Header'
 import Footer from '../components/Footer/Footer'
 import BackToTop from '../components/common/BackToTop'
+import SkipLink from '../components/a11y/SkipLink'
+import RouteAnnouncer from '../components/a11y/RouteAnnouncer'
 
 type Props = {
   navigate: (to: string) => void
@@ -15,7 +17,6 @@ export default function MainLayout({ navigate, children }: Props) {
   const handleToggleTheme = () => setIsDark((current) => !current)
   const setTheme = (v: boolean) => setIsDark(v)
 
-  // persist theme
   useEffect(() => {
     try {
       const s = localStorage.getItem('kpl-theme')
@@ -42,9 +43,13 @@ export default function MainLayout({ navigate, children }: Props) {
       data-theme={isDark ? 'theme-dark' : 'theme-light'}
       data-bs-theme={isDark ? 'dark' : 'light'}
     >
+      <SkipLink />
+      <RouteAnnouncer />
       <Topbar onToggleTheme={handleToggleTheme} onSetTheme={setTheme} isDark={isDark} />
       <Header navigate={navigate} isDark={isDark} />
-      <main className="main">{children}</main>
+      <main id="main-content" className="main" tabIndex={-1}>
+        {children}
+      </main>
       <Footer />
       <BackToTop />
     </div>

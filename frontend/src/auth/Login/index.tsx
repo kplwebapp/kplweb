@@ -196,17 +196,24 @@ export default function Login({ navigate }: Props) {
               onChange={handleChange}
               onBlur={handleBlur}
               placeholder="Email Address"
+              autoComplete="username"
               isInvalid={!!fieldErrors.email}
               isValid={validFields.email && !fieldErrors.email}
               disabled={loading}
               required
+              aria-invalid={!!fieldErrors.email}
+              aria-describedby={fieldErrors.email ? 'email-error' : undefined}
             />
             <label htmlFor="email">Email Address</label>
             {validFields.email && !fieldErrors.email && (
               <span className="valid-checkmark" aria-hidden="true">✓</span>
             )}
           </div>
-          {fieldErrors.email && <div className="field-error">{fieldErrors.email}</div>}
+          {fieldErrors.email && (
+            <div id="email-error" className="field-error" role="alert">
+              {fieldErrors.email}
+            </div>
+          )}
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -221,21 +228,29 @@ export default function Login({ navigate }: Props) {
               onChange={handleChange}
               onBlur={handleBlur}
               placeholder="Password"
+              autoComplete="current-password"
               isInvalid={!!fieldErrors.password}
               disabled={loading}
               required
+              aria-invalid={!!fieldErrors.password}
+              aria-describedby={fieldErrors.password ? 'password-error' : undefined}
             />
             <button
               type="button"
               className="password-toggle"
               onClick={() => setShowPassword(!showPassword)}
-              tabIndex={-1}
               disabled={loading}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
             >
-              {showPassword ? '👁️' : '👁️‍🗨️'}
+              <span aria-hidden="true">{showPassword ? 'Hide' : 'Show'}</span>
             </button>
           </FloatingLabel>
-          {fieldErrors.password && <div className="field-error">{fieldErrors.password}</div>}
+          {fieldErrors.password && (
+            <div id="password-error" className="field-error" role="alert">
+              {fieldErrors.password}
+            </div>
+          )}
         </Form.Group>
 
         <Form.Group className="mb-3 form-group-checkbox">

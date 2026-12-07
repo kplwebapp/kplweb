@@ -399,6 +399,7 @@ export default function CricketScoreboard({ tournamentId, match, onBack, onSaved
                       size="sm"
                       variant="link"
                       className="text-danger px-1"
+                      aria-label={`Remove batsman ${row.name || idx + 1}`}
                       onClick={() => setInn({ batting: inn.batting.filter((_, i) => i !== idx) })}
                     >
                       ×
@@ -465,6 +466,7 @@ export default function CricketScoreboard({ tournamentId, match, onBack, onSaved
                       size="sm"
                       variant="link"
                       className="text-danger px-1"
+                      aria-label={`Remove bowler ${row.name || idx + 1}`}
                       onClick={() => setInn({ bowling: inn.bowling.filter((_, i) => i !== idx) })}
                     >
                       ×

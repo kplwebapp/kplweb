@@ -45,12 +45,12 @@ function LoginForm() {
           <Col sm={10} md={6} lg={4}>
             <Card className="border-0 shadow">
               <Card.Body className="p-4">
-                <h4 className="mb-1">KPL Admin</h4>
+                <h1 className="h4 mb-1">KPL Admin</h1>
                 <p className="text-muted small mb-4">
                   Sign in with an admin account. This is separate from the member login on the website.
                 </p>
 
-                {error && <Alert variant="danger">{error}</Alert>}
+                {error && <Alert variant="danger" role="alert">{error}</Alert>}
 
                 <Form onSubmit={handleSubmit}>
                   <FloatingLabel controlId="admin-email" label="Email" className="mb-3">
@@ -61,6 +61,7 @@ function LoginForm() {
                       required
                       disabled={loading}
                       placeholder="Email"
+                      autoComplete="username"
                     />
                   </FloatingLabel>
                   <FloatingLabel controlId="admin-password" label="Password" className="mb-3">
@@ -71,6 +72,7 @@ function LoginForm() {
                       required
                       disabled={loading}
                       placeholder="Password"
+                      autoComplete="current-password"
                     />
                   </FloatingLabel>
                   <Button type="submit" variant="primary" className="w-100" disabled={loading}>

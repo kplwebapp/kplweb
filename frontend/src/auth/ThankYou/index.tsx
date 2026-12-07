@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { Button, Alert } from 'react-bootstrap'
+import { Alert, Button } from 'react-bootstrap'
 import LoginRegisterLayout from '../../layouts/LoginRegisterLayout'
 import './ThankYou.scss'
 
@@ -8,23 +7,6 @@ type Props = {
 }
 
 export default function ThankYou({ navigate }: Props) {
-  const [secondsLeft, setSecondsLeft] = useState(5)
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval)
-          navigate('/')
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-
-    return () => clearInterval(interval)
-  }, [navigate])
-
   return (
     <LoginRegisterLayout
       title="Thank You"
@@ -36,11 +18,11 @@ export default function ThankYou({ navigate }: Props) {
         <Alert variant="success" className="mb-4">
           Registration completed successfully. You can sign in anytime to manage your profile and join league activities.
         </Alert>
-        <p className="thank-you-countdown">
-          Redirecting to homepage in <strong>{secondsLeft}</strong> second{secondsLeft !== 1 ? 's' : ''}...
-        </p>
         <Button variant="primary" className="submit-btn w-100" onClick={() => navigate('/')}>
-          Go to Homepage Now
+          Go to Homepage
+        </Button>
+        <Button variant="link" className="mt-2" onClick={() => navigate('/login')}>
+          Sign in
         </Button>
       </div>
     </LoginRegisterLayout>

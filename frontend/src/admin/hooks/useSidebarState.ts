@@ -26,12 +26,34 @@ export function useSidebarState() {
 
   useEffect(() => {
     if (!drawerOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawerOpen(false) }
+    const sidebar = document.getElementById('admin-sidebar')
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false)
+      if (e.key !== 'Tab' || !sidebar) return
+      const focusable = sidebar.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )
+      if (!focusable.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
     document.addEventListener('keydown', onKey)
     document.body.classList.add('admin-drawer-open')
+    window.setTimeout(() => {
+      sidebar?.querySelector<HTMLElement>('a, button')?.focus()
+    }, 0)
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.classList.remove('admin-drawer-open')
+      previouslyFocused?.focus?.()
     }
   }, [drawerOpen])
 

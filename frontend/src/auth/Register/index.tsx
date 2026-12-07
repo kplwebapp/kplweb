@@ -239,6 +239,7 @@ export default function Register({ navigate }: Props) {
                   onChange={handleChange}
                   onBlur={handleBlur}
                   placeholder="First Name"
+                  autoComplete="given-name"
                   isInvalid={!!fieldErrors.firstName}
                 />
               </FloatingLabel>
@@ -407,15 +408,18 @@ export default function Register({ navigate }: Props) {
               onChange={handleChange}
               onBlur={handleBlur}
               placeholder="Password"
+              autoComplete="new-password"
               isInvalid={!!fieldErrors.password}
+              aria-invalid={!!fieldErrors.password}
             />
             <button
               type="button"
               className="password-toggle"
               onClick={() => setShowPassword(!showPassword)}
-              tabIndex={-1}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
             >
-              {showPassword ? '👁️' : '👁️‍🗨️'}
+              <span aria-hidden="true">{showPassword ? 'Hide' : 'Show'}</span>
             </button>
           </FloatingLabel>
           {fieldErrors.password && <div className="field-error">{fieldErrors.password}</div>}
@@ -430,15 +434,18 @@ export default function Register({ navigate }: Props) {
               onChange={handleChange}
               onBlur={handleBlur}
               placeholder="Confirm Password"
+              autoComplete="new-password"
               isInvalid={!!fieldErrors.confirmPassword}
+              aria-invalid={!!fieldErrors.confirmPassword}
             />
             <button
               type="button"
               className="password-toggle"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              tabIndex={-1}
+              aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+              aria-pressed={showConfirmPassword}
             >
-              {showConfirmPassword ? '👁️' : '👁️‍🗨️'}
+              <span aria-hidden="true">{showConfirmPassword ? 'Hide' : 'Show'}</span>
             </button>
           </FloatingLabel>
           {fieldErrors.confirmPassword && (

@@ -41,7 +41,18 @@
 }
 
 .theme-light :focus-visible,
-.theme-dark :focus-visible {
-  outline: 3px solid var(--focus);
+.theme-dark :focus-visible,
+:focus-visible {
+  outline: 3px solid var(--focus-ring, #fbbf24);
   outline-offset: 2px;
+}
+
+/* Two-tone ring so focus stays visible on navy chrome and light surfaces. */
+.navbar :focus-visible,
+.topbar-bar :focus-visible,
+.admin-sidebar :focus-visible,
+.btn-outline-white:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(11, 19, 43, 0.55);
 }

@@ -42,10 +42,10 @@ export default function Gallery() {
                 <Card.Img
                   variant="top"
                   src={item.image_url}
-                  alt={item.title || 'Gallery image'}
+                  alt=""
                 />
                 <Card.Body>
-                  <Card.Title as="h2" className="h6">{item.title || 'Untitled'}</Card.Title>
+                  <Card.Title as="h2" className="h6">{item.title || 'Untitled photo'}</Card.Title>
                   {item.caption && (
                     <Card.Text className="text-muted small mb-0">{item.caption}</Card.Text>
                   )}

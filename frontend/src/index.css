@@ -122,6 +122,29 @@ code {
   .nav-tabs.tab-indicator-ready::after {
     transition: none;
   }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .banner-section .slick-track,
+  .banner-section .slick-slide,
+  .illustration-circle,
+  .page-progress__bar {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.main:focus,
+#main-content:focus {
+  outline: none;
+}
+
+.main:focus-visible,
+#main-content:focus-visible {
+  outline: 3px solid var(--focus-ring, #b45309);
+  outline-offset: 2px;
 }
 
 /* Required fields left empty on submit (set by utils/requiredFieldHighlight.ts), styled like Bootstrap's .is-invalid. */

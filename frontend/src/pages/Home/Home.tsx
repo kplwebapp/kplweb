@@ -12,7 +12,7 @@ export default function Home() {
   usePageTitle()
 
   return (
-    <main className="home-page">
+    <div className="home-page">
       <BannerSection />
       <WhatAreYouLookingFor />
       <MagicMoments />
@@ -20,6 +20,6 @@ export default function Home() {
       <TopPerformers />
       <LatestVideos />
       <Sponsors />
-    </main>
+    </div>
   )
 }

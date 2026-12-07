@@ -17,8 +17,10 @@ function getScrollTop(target: Window | Element) {
 }
 
 function scrollToTop(target: Window | Element) {
+  const reduced =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (typeof target.scrollTo === 'function') {
-    target.scrollTo({ top: 0, behavior: 'smooth' })
+    target.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
     return
   }
   ;(target as Element).scrollTop = 0

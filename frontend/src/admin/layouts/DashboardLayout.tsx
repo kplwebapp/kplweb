@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type MouseEvent, type ReactElement } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactElement } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { useSidebarState } from '@/admin/hooks/useSidebarState'
@@ -23,6 +23,7 @@ import { useIdleSession } from '@/hooks/useIdleSession'
 import SessionTimeoutModal from '@/components/SessionTimeoutModal/SessionTimeoutModal'
 import { ADMIN_SESSION_KEYS, adminSession, hasPermission, isStaff, roleLabel } from '@/utils/adminSession'
 import BackToTop from '@/components/common/BackToTop'
+import SkipLink from '@/components/a11y/SkipLink'
 
 const SESSION_EXPIRED_PATH = `${ADMIN_BASE}/session-expired`
 
@@ -247,6 +248,14 @@ export default function DashboardLayout() {
   )
 
   const { isMobile, collapsed, drawerOpen, toggle, closeDrawer } = useSidebarState()
+  const sidebarRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const el = sidebarRef.current
+    if (!el) return
+    if (isMobile && !drawerOpen) el.setAttribute('inert', '')
+    else el.removeAttribute('inert')
+  }, [drawerOpen, isMobile])
 
   const handleLogout = () => {
     void authApi
@@ -273,13 +282,20 @@ export default function DashboardLayout() {
 
   return (
     <div className={shellClass}>
+      <SkipLink href="#main-content" label="Skip to admin content" />
       <SessionTimeoutModal
         show={idleWarning}
         secondsLeft={idleSecondsLeft}
         onStay={handleStayLoggedIn}
         onSignOut={endAdminSession}
       />
-      <aside id="admin-sidebar" className="admin-sidebar p-3 d-flex flex-column" onClick={closeOnNavigate}>
+      <aside
+        ref={sidebarRef}
+        id="admin-sidebar"
+        className="admin-sidebar p-3 d-flex flex-column"
+        onClick={closeOnNavigate}
+        aria-hidden={isMobile ? !drawerOpen : undefined}
+      >
         <NavLink to={ADMIN_BASE} className="admin-logo mb-3" title="KPL Admin – Dashboard">
           <img src={logo} alt="Kansara Premier League – Admin" />
           <span className="admin-wordmark" aria-hidden="true">
@@ -335,7 +351,7 @@ export default function DashboardLayout() {
 
       <div className="admin-overlay" onClick={closeDrawer} aria-hidden="true" />
 
-      <main className="admin-main flex-grow-1">
+      <main id="main-content" className="admin-main flex-grow-1" tabIndex={-1}>
         <div className="admin-topbar">
           <button
             type="button"

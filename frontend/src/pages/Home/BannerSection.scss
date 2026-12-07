@@ -3,6 +3,31 @@
   min-height: 400px;
   overflow: hidden;
 
+  &__controls {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 4;
+  }
+
+  &__playback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(8, 14, 26, 0.55);
+    color: #fff;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+  }
+
   .banner-slider {
     min-height: 400px;
 

@@ -5,6 +5,16 @@
         color: #fff;
     }
 
+    .topbar-a11y-panel {
+        margin-top: 0.5rem;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        font-size: 0.875rem;
+        line-height: 1.45;
+    }
+
     .nav-link {
         transition: opacity 0.3s ease;
 

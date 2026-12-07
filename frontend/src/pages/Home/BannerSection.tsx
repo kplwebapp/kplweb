@@ -1,9 +1,11 @@
+import { useMemo, useRef, useState } from 'react'
 import SlickCarousel from 'react-slick'
 import type { CustomArrowProps, Settings } from 'react-slick'
-import { Badge, Button } from 'react-bootstrap'
+import { Badge } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
+import { faChevronLeft, faChevronRight, faPause, faPlay } from '@fortawesome/free-solid-svg-icons'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import heroImage from '@/assets/hero.png'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
@@ -53,7 +55,7 @@ function PrevArrow({ className, style, onClick }: CustomArrowProps) {
       onClick={onClick}
       aria-label="Previous slide"
     >
-      <FontAwesomeIcon icon={faChevronLeft} />
+      <FontAwesomeIcon icon={faChevronLeft} aria-hidden />
     </button>
   )
 }
@@ -67,59 +69,90 @@ function NextArrow({ className, style, onClick }: CustomArrowProps) {
       onClick={onClick}
       aria-label="Next slide"
     >
-      <FontAwesomeIcon icon={faChevronRight} />
+      <FontAwesomeIcon icon={faChevronRight} aria-hidden />
     </button>
   )
 }
 
-const sliderSettings: Settings = {
-  dots: true,
-  infinite: true,
-  speed: 600,
-  slidesToShow: 1,
-  slidesToScroll: 1,
-  autoplay: true,
-  autoplaySpeed: 5000,
-  fade: true,
-  cssEase: 'ease-in-out',
-  arrows: true,
-  pauseOnHover: true,
-  prevArrow: <PrevArrow />,
-  nextArrow: <NextArrow />,
-  responsive: [
-    {
-      breakpoint: 768,
-      settings: {
-        arrows: false,
-      },
-    },
-  ],
-}
-
 const BannerSection = () => {
+  const reducedMotion = usePrefersReducedMotion()
+  const sliderRef = useRef<SlickCarousel | null>(null)
+  const [playing, setPlaying] = useState(!reducedMotion)
+  const [slideIndex, setSlideIndex] = useState(0)
+
+  const settings: Settings = useMemo(
+    () => ({
+      dots: true,
+      infinite: true,
+      speed: reducedMotion ? 0 : 600,
+      slidesToShow: 1,
+      slidesToScroll: 1,
+      autoplay: playing && !reducedMotion,
+      autoplaySpeed: 5000,
+      fade: !reducedMotion,
+      cssEase: 'ease-in-out',
+      arrows: true,
+      pauseOnHover: true,
+      pauseOnFocus: true,
+      accessibility: true,
+      prevArrow: <PrevArrow />,
+      nextArrow: <NextArrow />,
+      beforeChange: (_current: number, next: number) => setSlideIndex(next),
+      responsive: [
+        {
+          breakpoint: 768,
+          settings: {
+            arrows: false,
+          },
+        },
+      ],
+    }),
+    [playing, reducedMotion],
+  )
+
+  const togglePlay = () => {
+    const slider = sliderRef.current
+    if (!slider) return
+    if (playing) {
+      slider.slickPause()
+      setPlaying(false)
+    } else {
+      slider.slickPlay()
+      setPlaying(true)
+    }
+  }
+
   return (
-    <section className="banner-section">
-      <Slider {...sliderSettings} className="banner-slider">
-        {slides.map((slide) => (
-          <div key={slide.id}>
+    <section className="banner-section" aria-roledescription="carousel" aria-label="Featured highlights">
+      <div className="banner-section__controls">
+        <button
+          type="button"
+          className="banner-section__playback"
+          onClick={togglePlay}
+          aria-label={playing ? 'Pause carousel' : 'Play carousel'}
+          aria-pressed={playing}
+        >
+          <FontAwesomeIcon icon={playing ? faPause : faPlay} aria-hidden />
+          <span className="visually-hidden">{playing ? 'Pause' : 'Play'} slideshow</span>
+        </button>
+        <span className="visually-hidden" aria-live="polite">
+          Slide {slideIndex + 1} of {slides.length}
+        </span>
+      </div>
+      <Slider ref={sliderRef} {...settings} className="banner-slider">
+        {slides.map((slide, index) => (
+          <div key={slide.id} aria-hidden={index !== slideIndex}>
             <div className="hero-slide">
-              <img
-                src={slide.imageUrl}
-                alt=""
-                className="hero-slide-image"
-                aria-hidden="true"
-              />
+              <img src={slide.imageUrl} alt="" className="hero-slide-image" aria-hidden="true" />
               <div className="hero-slide-overlay" aria-hidden="true" />
               <div className="hero-slide-content">
                 <Badge bg="light" text="dark" className="hero-badge mb-3">
                   {slide.accent}
                 </Badge>
-                <h1>{slide.title}</h1>
+                {index === 0 ? <h1>{slide.title}</h1> : <h2 className="h1">{slide.title}</h2>}
                 <p>{slide.description}</p>
-                <Link to={slide.ctaHref} className="hero-cta-link">
-                  <Button variant="light" size="lg" className="hero-cta">
-                    {slide.ctaText}
-                  </Button>
+                <Link to={slide.ctaHref} className="btn btn-light btn-lg hero-cta">
+                  {slide.ctaText}
                 </Link>
               </div>
             </div>
