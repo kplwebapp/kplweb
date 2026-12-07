@@ -1,5 +1,7 @@
 import { View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
+import { AppHeader } from '@/components/layout/AppHeader'
+import { FadeSlideIn } from '@/components/motion'
 import { AppText } from '@/components/ui/AppText'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -16,30 +18,46 @@ export function TeamDetailScreen() {
 
   if (teamsQuery.isLoading) {
     return (
-      <Screen>
-        <AppText muted>Loading team…</AppText>
-      </Screen>
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <AppHeader variant="inner" title="Team" />
+        <Screen>
+          <AppText muted>Loading team…</AppText>
+        </Screen>
+      </View>
     )
   }
 
   if (!team) {
     return (
-      <Screen>
-        <EmptyState title="Team not found" />
-      </Screen>
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <AppHeader variant="inner" title="Team" />
+        <Screen>
+          <EmptyState art="teams" title="Team not found" />
+        </Screen>
+      </View>
     )
   }
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      <AppHeader variant="inner" title={team.name} />
       <Screen scroll>
-        <Card style={{ alignItems: 'center', gap: 12 }}>
-          <TeamMark code={team.code} color={team.color} name={team.name} size={96} />
-          <AppText variant="title" weight="700" style={{ textAlign: 'center' }}>
-            {team.name}
-          </AppText>
-          <AppText muted>Team profile from the shared KPL database.</AppText>
-        </Card>
+        <FadeSlideIn>
+          <Card style={{ alignItems: 'center', gap: 12 }}>
+            <TeamMark code={team.code} color={team.color} name={team.name} size={96} />
+            <AppText variant="title" weight="700" style={{ textAlign: 'center' }}>
+              {team.name}
+            </AppText>
+            {team.code ? (
+              <AppText muted variant="caption">
+                {team.code}
+              </AppText>
+            ) : null}
+            <AppText muted style={{ textAlign: 'center' }}>
+              Team profile from the shared KPL database.
+            </AppText>
+          </Card>
+        </FadeSlideIn>
       </Screen>
     </View>
   )

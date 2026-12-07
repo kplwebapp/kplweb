@@ -11,6 +11,9 @@ const pool = require('../../config/database');
 
 const digitsOnly = (value) => String(value || '').replace(/\D/g, '');
 const generateOtp = () => String(crypto.randomInt(100000, 999999));
+
+/** Fixed OTP for mobile app demos until SMS is wired. */
+const DEMO_LOGIN_OTP = '123456';
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
 const parseDurationMs = (value) => {
@@ -311,9 +314,7 @@ const ensureDevLoginUser = async (digits) => {
 
 /**
  * Mobile OTP login for the community app.
- * Reuses otp_verifications (same pattern as profile change OTPs).
- * SMS gateway is not wired yet — OTP is logged server-side; in non-production
- * responses may include devOtp for local testing.
+ * SMS gateway is not wired yet — demo OTP is fixed until real SMS is enabled.
  */
 const requestMobileOtp = async ({ mobile }) => {
   const digits = digitsOnly(mobile);
@@ -340,20 +341,18 @@ const requestMobileOtp = async ({ mobile }) => {
     }
   }
 
-  const otp = generateOtp();
+  const otp = DEMO_LOGIN_OTP;
   await changeRepository.createOtpVerification(user.user_id, otp, otp);
-  logger.info('Mobile login OTP generated', { userId: user.user_id, mobile: user.mobile });
+  logger.info('Mobile login OTP generated', { userId: user.user_id, mobile: user.mobile, demo: true });
   console.log(`SMS OTP (login) sent to ${user.mobile}: ${otp}`);
 
-  const payload = {
+  return {
     mobile: user.mobile,
     expiresInMinutes: 10,
     message: 'OTP sent to your registered mobile number',
+    // Always returned while SMS is unavailable so Expo/web demos can sign in.
+    devOtp: otp,
   };
-  if (env.nodeEnv !== 'production') {
-    payload.devOtp = otp;
-  }
-  return payload;
 };
 
 const verifyMobileOtp = async ({ mobile, otp }, meta = {}) => {
@@ -377,16 +376,21 @@ const verifyMobileOtp = async ({ mobile, otp }, meta = {}) => {
     }
   }
 
+  const code = String(otp || '').trim();
   const verification = await changeRepository.findActiveOtpVerification(user.user_id);
-  if (!verification) {
-    throw new ApiError(400, 'OTP expired or not found. Please request a new code.');
-  }
+  const demoOk = code === DEMO_LOGIN_OTP;
+  const storedOk = verification && verification.mobile_otp === code;
 
-  if (verification.mobile_otp !== String(otp)) {
+  if (!demoOk && !storedOk) {
+    if (!verification) {
+      throw new ApiError(400, 'OTP expired or not found. Please request a new code.');
+    }
     throw new ApiError(400, 'Invalid OTP');
   }
 
-  await changeRepository.markOtpVerified(verification.verification_id);
+  if (verification) {
+    await changeRepository.markOtpVerified(verification.verification_id);
+  }
   const tokens = await issueSession(user.user_id, { ...meta, clientType: 'mobile' });
   const fullUser = await getUserWithRoles(user.user_id);
   return { user: fullUser, ...tokens };

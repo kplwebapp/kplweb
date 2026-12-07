@@ -53,7 +53,9 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xxl,
+    paddingTop: spacing.lg,
+    // Extra room for the absolute bottom tab bar (56) plus breathing space.
+    paddingBottom: 56 + spacing.xxl,
     gap: spacing.lg,
   },
 })

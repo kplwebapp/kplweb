@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native'
 import { Link, useRouter } from 'expo-router'
+import { LinearGradient } from 'expo-linear-gradient'
+import { FadeSlideIn } from '@/components/motion'
 import { AppText } from '@/components/ui/AppText'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { FloatingLabelInput } from '@/components/ui/FloatingLabelInput'
 import { Screen } from '@/components/ui/Screen'
+import { palette } from '@/theme/types'
 import { isMobileAllowedToLogin } from '@/constants/config'
 import { authApi } from '@/services/api/authApi'
 import { ApiClientError } from '@/services/api/client'
@@ -20,7 +24,7 @@ export function LoginScreen() {
   const router = useRouter()
   const { signInWithTokens } = useAuth()
   const [mobile, setMobile] = useState('9726101600')
-  const [otp, setOtp] = useState('')
+  const [otp, setOtp] = useState('123456')
   const [otpSent, setOtpSent] = useState(false)
   const [devOtp, setDevOtp] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -92,99 +96,96 @@ export function LoginScreen() {
   }
 
   return (
-    <Screen scroll>
+    <Screen scroll includeTopSafeArea>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={styles.header}>
-          <AppText variant="title" weight="700" color={theme.colors.primary}>
-            Welcome back
-          </AppText>
-          <AppText muted>
-            Enter your mobile number to open the KPL dashboard. New members register below and wait for admin
-            approval.
-          </AppText>
-        </View>
+        <FadeSlideIn>
+          <LinearGradient
+            colors={[palette.indigo, palette.magenta, palette.rose]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.hero}
+          >
+            <AppText variant="title" weight="700" color="#FFF8EC">
+              Welcome back
+            </AppText>
+            <AppText color="#FFF8EC" style={{ opacity: 0.9 }}>
+              Enter your mobile number to open the KPL dashboard.
+            </AppText>
+          </LinearGradient>
+        </FadeSlideIn>
 
-        <Card style={styles.card}>
-          <AppText weight="600">Mobile number</AppText>
-          <TextInput
-            value={mobile}
-            onChangeText={setMobile}
-            keyboardType="phone-pad"
-            placeholder="e.g. 9726101600"
-            placeholderTextColor={theme.colors.textSecondary}
-            style={[styles.input, { borderColor: theme.colors.border, color: theme.colors.text }]}
-            editable={!loading}
-          />
+        <FadeSlideIn delay={100}>
+          <Card style={styles.card}>
+            <FloatingLabelInput
+              label="Mobile number"
+              value={mobile}
+              onChangeText={setMobile}
+              keyboardType="phone-pad"
+              editable={!loading}
+              autoComplete="tel"
+              textContentType="telephoneNumber"
+            />
 
-          {otpSent ? (
-            <>
-              <AppText weight="600">OTP</AppText>
-              <TextInput
+            {otpSent ? (
+              <FloatingLabelInput
+                label="OTP"
                 value={otp}
                 onChangeText={setOtp}
                 keyboardType="number-pad"
                 maxLength={6}
-                placeholder="6-digit code"
-                placeholderTextColor={theme.colors.textSecondary}
-                style={[styles.input, { borderColor: theme.colors.border, color: theme.colors.text }]}
                 editable={!loading}
+                helper={`Demo OTP: ${devOtp || '123456'}`}
               />
-              {devOtp ? (
-                <AppText variant="caption" muted>
-                  Dev OTP: {devOtp}
-                </AppText>
-              ) : null}
-            </>
-          ) : null}
+            ) : null}
 
-          {error ? (
-            <AppText color={theme.colors.danger} variant="caption">
-              {error}
-            </AppText>
-          ) : null}
+            {error ? (
+              <AppText color={theme.colors.danger} variant="caption">
+                {error}
+              </AppText>
+            ) : null}
 
-          {!otpSent ? (
-            <Button
-              label={loading ? 'Signing in…' : 'Continue to dashboard'}
-              onPress={continueToDashboard}
-              disabled={loading || !mobile.trim()}
-            />
-          ) : (
-            <>
+            {!otpSent ? (
               <Button
-                label={loading ? 'Verifying…' : 'Verify & login'}
-                onPress={verifyOtp}
-                disabled={loading || otp.trim().length !== 6}
+                label={loading ? 'Signing in…' : 'Continue to dashboard'}
+                onPress={continueToDashboard}
+                disabled={loading || !mobile.trim()}
               />
-              <Button label="Resend OTP" variant="ghost" onPress={requestOtp} disabled={loading} />
-            </>
-          )}
-        </Card>
+            ) : (
+              <>
+                <Button
+                  label={loading ? 'Verifying…' : 'Verify & login'}
+                  onPress={verifyOtp}
+                  disabled={loading || otp.trim().length !== 6}
+                />
+                <Button label="Resend OTP" variant="ghost" onPress={requestOtp} disabled={loading} />
+              </>
+            )}
+          </Card>
+        </FadeSlideIn>
 
-        <View style={styles.footer}>
-          <AppText muted>Don&apos;t have an account?</AppText>
-          <Link href="/register">
-            <AppText weight="700" color={theme.colors.primary}>
-              Register for KPL
-            </AppText>
-          </Link>
-        </View>
+        <FadeSlideIn delay={180}>
+          <View style={styles.footer}>
+            <AppText muted>Don&apos;t have an account?</AppText>
+            <Link href="/register">
+              <AppText weight="700" color={theme.colors.primary}>
+                Register for KPL
+              </AppText>
+            </Link>
+          </View>
+        </FadeSlideIn>
       </KeyboardAvoidingView>
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.sm, marginTop: spacing.lg },
-  card: { gap: spacing.md, marginTop: spacing.lg },
-  input: {
-    borderWidth: 1,
-    borderRadius: radii.md,
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
-    fontFamily: 'Poppins_400Regular',
-    fontSize: 16,
+  hero: {
+    borderRadius: radii.lg,
+    padding: spacing.xl,
+    gap: spacing.sm,
+    marginBottom: spacing.md,
   },
+  card: { gap: spacing.lg, marginTop: spacing.sm },
   footer: {
     marginTop: spacing.xl,
     alignItems: 'center',

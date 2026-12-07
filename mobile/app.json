@@ -7,12 +7,20 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
+    "backgroundColor": "#FFF8EC",
+    "androidNavigationBar": {
+      "visible": "immersive",
+      "barStyle": "dark-content",
+      "backgroundColor": "#00000000",
+      "enforceContrast": false
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.kpl.mobile"
     },
     "android": {
       "package": "com.kpl.mobile",
+      "backgroundColor": "#FFF8EC",
       "adaptiveIcon": {
         "backgroundColor": "#000066",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -25,7 +33,16 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-system-ui",
+      [
+        "expo-navigation-bar",
+        {
+          "hidden": true,
+          "style": "dark",
+          "enforceContrast": false
+        }
+      ]
     ],
     "experiments": {
       "tsconfigPaths": true

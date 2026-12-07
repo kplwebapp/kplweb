@@ -45,7 +45,13 @@ export const statsApi = {
 };
 
 export const matchesApi = {
-  list: () => apiClient.get('/matches'),
+  list: (seasonId?: number, status?: string) => {
+    const params = new URLSearchParams();
+    if (seasonId) params.set('seasonId', String(seasonId));
+    if (status) params.set('status', status);
+    const qs = params.toString();
+    return apiClient.get(`/matches${qs ? `?${qs}` : ''}`);
+  },
   getLiveScore: (matchId: number) => apiClient.get(`/scoring/live/${matchId}`),
 };
 

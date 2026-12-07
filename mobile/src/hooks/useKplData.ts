@@ -63,9 +63,39 @@ export function useAuctions() {
   })
 }
 
+export function useAuctionSnapshot(auctionId: string) {
+  return useQuery({
+    queryKey: ['auction-snapshot', auctionId],
+    enabled: Boolean(auctionId),
+    refetchInterval: 5000,
+    queryFn: () => kplApi.getAuctionSnapshot(auctionId),
+  })
+}
+
 export function useSponsors() {
   return useQuery({
     queryKey: ['sponsors'],
     queryFn: () => kplApi.listSponsors(),
+  })
+}
+
+export function useGallery() {
+  return useQuery({
+    queryKey: ['gallery'],
+    queryFn: () => kplApi.listGallery(),
+  })
+}
+
+export function useEvents(kind: 'EVENT' | 'TOURNAMENT' = 'EVENT') {
+  return useQuery({
+    queryKey: ['events', kind],
+    queryFn: () => kplApi.listEvents(kind, true),
+  })
+}
+
+export function usePlayerStats() {
+  return useQuery({
+    queryKey: ['player-stats'],
+    queryFn: () => kplApi.listPlayerStats(),
   })
 }

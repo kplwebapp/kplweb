@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Row, Col, Card, Spinner, Alert } from 'react-bootstrap'
 import PageShell from '@/components/common/PageShell'
+import EmptyState from '@/components/tournament/EmptyState'
 import { galleryContent } from '@/content'
 import { contentApi, type GalleryItem } from '@/services/api/contentApi'
 import './Gallery.scss'
@@ -29,11 +30,13 @@ export default function Gallery() {
     <PageShell title={galleryContent.title} description={galleryContent.description}>
       {error && <Alert variant="warning">{error}</Alert>}
 
-      <Row className="g-4">
-        {items.length === 0 ? (
-          <Col xs={12} className="text-center text-muted">{galleryContent.emptyMessage}</Col>
-        ) : (
-          items.map((item) => (
+      {items.length === 0 ? (
+        <EmptyState art="photos" title="No gallery items yet" compact>
+          {galleryContent.emptyMessage}
+        </EmptyState>
+      ) : (
+        <Row className="g-4">
+          {items.map((item) => (
             <Col key={item.gallery_id} sm={6} lg={4}>
               <Card className="h-100 shadow-sm border-0">
                 <Card.Img
@@ -49,9 +52,9 @@ export default function Gallery() {
                 </Card.Body>
               </Card>
             </Col>
-          ))
-        )}
-      </Row>
+          ))}
+        </Row>
+      )}
     </PageShell>
   )
 }

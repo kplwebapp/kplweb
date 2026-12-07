@@ -39,9 +39,14 @@ export type PreviewAuction = {
   id: string
   title: string
   status: 'Live' | 'Upcoming' | 'Completed'
+  statusLabel: string
+  phase: 'live' | 'completed' | 'upcoming'
   venue: string
   dateLabel: string
   description: string
+  imageUrl: string | null
+  ctaLabel: string
+  ctaEnabled: boolean
 }
 
 export const PREVIEW_SEASON = {
@@ -123,17 +128,27 @@ export const previewAuctions: PreviewAuction[] = [
     id: 'a1',
     title: 'KPL Season 4 Player Auction',
     status: 'Live',
+    statusLabel: 'Live now',
+    phase: 'live',
     venue: 'KPL Arena',
     dateLabel: '28 Oct 2026',
     description: 'Preview layout for the live auction board experience.',
+    imageUrl: null,
+    ctaLabel: 'Watch live',
+    ctaEnabled: true,
   },
   {
     id: 'a2',
     title: 'KPL Season 3 Auction',
     status: 'Completed',
+    statusLabel: 'Completed',
+    phase: 'completed',
     venue: 'Community Hall',
     dateLabel: '12 Apr 2025',
     description: 'Historical auction summary (sample layout data).',
+    imageUrl: null,
+    ctaLabel: 'View results',
+    ctaEnabled: true,
   },
 ]
 

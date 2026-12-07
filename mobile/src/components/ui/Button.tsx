@@ -30,7 +30,12 @@ export function Button({ label, variant = 'primary', disabled, style, ...rest }:
         ]}
         {...rest}
       >
-        <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.base}>
+        <LinearGradient
+          colors={colors as [string, string, ...string[]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.base}
+        >
           <AppText weight="600" color={labelColor} variant="body">
             {label}
           </AppText>

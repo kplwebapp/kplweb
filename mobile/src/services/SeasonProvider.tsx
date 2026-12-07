@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useSeasons } from '@/hooks/useKplData'
+import { pickDefaultSeason } from '@/utils/season'
 
 type SeasonContextValue = {
   seasonId: number | null
@@ -15,8 +16,8 @@ export function SeasonProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (seasonId != null) return
-    const first = seasonsQuery.data?.[0]
-    if (first) setSeasonId(first.season_id)
+    const preferred = pickDefaultSeason(seasonsQuery.data ?? [])
+    if (preferred) setSeasonId(preferred.season_id)
   }, [seasonsQuery.data, seasonId])
 
   const seasonLabel = useMemo(() => {

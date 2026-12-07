@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Row, Col, Card, Spinner, Alert } from 'react-bootstrap'
 import PageShell from '@/components/common/PageShell'
+import EmptyState from '@/components/tournament/EmptyState'
 import { sponsorsContent } from '@/content'
 import { contentApi, type Sponsor } from '@/services/api/contentApi'
 
@@ -36,11 +37,13 @@ export default function SponsorsPage() {
     <PageShell title={sponsorsContent.title} description={sponsorsContent.description}>
       {error && <Alert variant="warning">{error}</Alert>}
 
-      <Row className="g-3">
-        {sponsors.length === 0 ? (
-          <Col xs={12} className="text-center text-muted">{sponsorsContent.emptyMessage}</Col>
-        ) : (
-          sponsors.map((sponsor) => (
+      {sponsors.length === 0 ? (
+        <EmptyState art="teams" title="No sponsors listed yet" compact>
+          {sponsorsContent.emptyMessage}
+        </EmptyState>
+      ) : (
+        <Row className="g-3">
+          {sponsors.map((sponsor) => (
             <Col key={sponsor.sponsor_id} sm={6} lg={3}>
               <Card className="border-0 shadow-sm text-center h-100">
                 <Card.Body>
@@ -59,9 +62,9 @@ export default function SponsorsPage() {
                 </Card.Body>
               </Card>
             </Col>
-          ))
-        )}
-      </Row>
+          ))}
+        </Row>
+      )}
     </PageShell>
   )
 }

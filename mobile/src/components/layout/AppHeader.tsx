@@ -3,18 +3,36 @@ import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { AppText } from '@/components/ui/AppText'
+import { useDrawer } from '@/services/DrawerProvider'
 import { spacing } from '@/theme/spacing'
 import { palette } from '@/theme/types'
 import logoWhite from '@/assets/kpl-logo-white.png'
 
 type Props = {
-  /** Kept for call-site compatibility; title text is not shown in the header. */
+  /** Screen title — shown in inner mode; ignored in home mode. */
   title?: string
+  /** home = hamburger + logo; inner = back + title. Default: home when no title, else inner. */
+  variant?: 'home' | 'inner'
+  onBack?: () => void
+  showMenu?: boolean
 }
 
-export function AppHeader(_props: Props) {
+export function AppHeader({ title, variant, onBack, showMenu }: Props) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const { openDrawer } = useDrawer()
+  const mode = variant ?? (title ? 'inner' : 'home')
+  const menuVisible = showMenu ?? mode === 'home'
+
+  const handleBack = () => {
+    if (onBack) {
+      onBack()
+      return
+    }
+    if (router.canGoBack()) router.back()
+    else router.replace('/(tabs)')
+  }
 
   return (
     <View style={styles.shell}>
@@ -24,7 +42,38 @@ export function AppHeader(_props: Props) {
         end={{ x: 1, y: 1 }}
         style={[styles.wrap, { paddingTop: Math.max(insets.top, spacing.sm) + spacing.sm }]}
       >
-        <Image source={logoWhite} style={styles.logo} accessibilityLabel="Kansara Premier League" />
+        <View style={styles.left}>
+          {mode === 'inner' ? (
+            <Pressable
+              accessibilityLabel="Go back"
+              hitSlop={8}
+              onPress={handleBack}
+              style={styles.iconBtn}
+            >
+              <Ionicons name="arrow-back" size={22} color="#FFF8EC" />
+            </Pressable>
+          ) : null}
+
+          {menuVisible ? (
+            <Pressable
+              accessibilityLabel="Open menu"
+              hitSlop={8}
+              onPress={openDrawer}
+              style={styles.iconBtn}
+            >
+              <Ionicons name="menu" size={22} color="#FFF8EC" />
+            </Pressable>
+          ) : null}
+
+          {mode === 'home' ? (
+            <Image source={logoWhite} style={styles.logo} accessibilityLabel="Kansara Premier League" />
+          ) : (
+            <AppText weight="700" color="#FFF8EC" variant="subtitle" numberOfLines={1} style={styles.title}>
+              {title}
+            </AppText>
+          )}
+        </View>
+
         <View style={styles.actions}>
           <Pressable
             accessibilityLabel="Notifications"
@@ -62,26 +111,34 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.28,
     shadowRadius: 8,
+    marginBottom: spacing.sm,
   },
   wrap: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingBottom: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.sm,
   },
-  accentRule: {
-    height: 4,
+  left: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minWidth: 0,
   },
-  logo: { width: 55, height: 55, resizeMode: 'contain' },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
+  title: { flex: 1, marginLeft: spacing.xs },
+  accentRule: { height: 4 },
+  logo: { width: 52, height: 52, resizeMode: 'contain', marginLeft: spacing.xs },
+  actions: { flexDirection: 'row', alignItems: 'center' },
   iconBtn: {
-    width: 36,
+    width: 40,
     height: 40,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 248, 236, 0.16)',
-    marginLeft: 6,
+    marginLeft: 4,
   },
 })

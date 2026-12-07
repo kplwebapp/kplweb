@@ -65,6 +65,8 @@ export function mapAuction(row: PublicAuctionCard): PreviewAuction {
     id: String(row.auction_id),
     title: row.title,
     status,
+    statusLabel: row.status_label || status,
+    phase: row.phase,
     venue: row.venue || 'TBA',
     dateLabel: row.auction_date
       ? new Date(row.auction_date).toLocaleDateString('en-IN', {
@@ -73,6 +75,9 @@ export function mapAuction(row: PublicAuctionCard): PreviewAuction {
           year: 'numeric',
         })
       : 'Date TBA',
-    description: row.description || row.status_label,
+    description: row.description || '',
+    imageUrl: row.image_url,
+    ctaLabel: row.cta_label || (row.phase === 'completed' ? 'View results' : 'Watch live'),
+    ctaEnabled: row.cta_enabled !== false && row.phase !== 'upcoming',
   }
 }
