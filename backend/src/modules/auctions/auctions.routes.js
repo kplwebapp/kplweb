@@ -1,6 +1,7 @@
 const { Router } = require('express');
-const { authenticate } = require('../../middleware/auth');
+const { authenticate, authenticateWithQueryToken } = require('../../middleware/auth');
 const { authorize } = require('../../middleware/authorize');
+const { requireAuctionViewer } = require('../../middleware/requireAuctionViewer');
 const { activityImageUpload } = require('../../middleware/upload');
 const { PERMISSIONS } = require('@kpl/shared');
 const validate = require('../../middleware/validate');
@@ -14,12 +15,15 @@ const router = Router();
 const read = [authenticate, authorize(PERMISSIONS.AUCTIONS_READ)];
 const manage = [authenticate, authorize(PERMISSIONS.AUCTIONS_MANAGE)];
 const operate = [authenticate, authorize(PERMISSIONS.AUCTIONS_OPERATE)];
+const viewer = [authenticate, requireAuctionViewer];
+const streamViewer = [authenticateWithQueryToken, requireAuctionViewer];
 
-// ---------- Public, read-only ----------
+// ---------- Player / staff live board (auth required) ----------
 router.get('/', auctionsController.getBySeason); // legacy season view
-router.get('/public', c.publicList);
-router.get('/:auctionId/public', c.publicSnapshot);
-router.get('/:auctionId/stream', c.stream);
+router.get('/access', authenticate, c.access);
+router.get('/public', ...viewer, c.publicList);
+router.get('/:auctionId/public', ...viewer, c.publicSnapshot);
+router.get('/:auctionId/stream', ...streamViewer, c.stream);
 
 // The old lot-editing endpoints bypassed the auction lifecycle and history.
 const retired = (_req, _res, next) =>

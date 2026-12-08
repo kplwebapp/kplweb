@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Image, Modal, Pressable, StyleSheet, View } from 'react-native'
-import { useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { FadeSlideIn } from '@/components/motion'
 import { AppText } from '@/components/ui/AppText'
@@ -10,7 +10,8 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Screen } from '@/components/ui/Screen'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import { useAuctionSnapshot } from '@/hooks/useKplData'
+import { useAuctionAccess, useAuctionSnapshot } from '@/hooks/useKplData'
+import { useAuth } from '@/services/AuthProvider'
 import type { PublicAuctionTeam, PublicLot } from '@/services/api/kplApi'
 import { useTheme } from '@/theme/ThemeProvider'
 import { radii, spacing } from '@/theme/spacing'
@@ -342,9 +343,53 @@ function TeamBoardCard({ team }: { team: PublicAuctionTeam }) {
 
 export function AuctionDetailScreen() {
   const { id = '' } = useLocalSearchParams<{ id: string }>()
+  const router = useRouter()
   const { theme } = useTheme()
+  const { status } = useAuth()
+  const accessQuery = useAuctionAccess()
   const snapshotQuery = useAuctionSnapshot(id)
   const snapshot = snapshotQuery.data
+
+  useEffect(() => {
+    if (status === 'anonymous') router.replace('/login')
+  }, [router, status])
+
+  if (status === 'loading' || status === 'anonymous') {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <AppHeader variant="inner" title="Auction" />
+        <Screen>
+          <AppText muted>Checking auction access…</AppText>
+        </Screen>
+      </View>
+    )
+  }
+
+  if (accessQuery.isLoading) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <AppHeader variant="inner" title="Auction" />
+        <Screen>
+          <AppText muted>Verifying auction access…</AppText>
+        </Screen>
+      </View>
+    )
+  }
+
+  if (accessQuery.isError || accessQuery.data?.allowed === false) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <AppHeader variant="inner" title="Auction" />
+        <Screen>
+          <EmptyState
+            art="auction"
+            title="Auction locked"
+            description="Only players with an approved tournament registration can view the auction board."
+          />
+        </Screen>
+      </View>
+    )
+  }
 
   if (!snapshot && snapshotQuery.isLoading) {
     return (

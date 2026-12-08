@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
 import MainLayout from '@/layouts/MainLayout';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import AuctionAccessRoute from '@/components/AuctionAccessRoute';
 import PageProgress from '@/components/common/PageProgress';
 
 const Home = lazy(() => import('@/pages/Home/Home'));
@@ -100,7 +101,16 @@ export default function AppRouter() {
           <Route path="/statistics" element={<LayoutRoute><Statistics /></LayoutRoute>} />
           <Route path="/sponsors" element={<LayoutRoute><SponsorsPage /></LayoutRoute>} />
           <Route path="/gallery" element={<LayoutRoute><Gallery /></LayoutRoute>} />
-          <Route path="/auction" element={<LayoutRoute><Auction /></LayoutRoute>} />
+          <Route
+            path="/auction"
+            element={
+              <LayoutRoute>
+                <AuctionAccessRoute>
+                  <Auction />
+                </AuctionAccessRoute>
+              </LayoutRoute>
+            }
+          />
           <Route path="/contact" element={<LayoutRoute><Contact /></LayoutRoute>} />
           <Route
             path="/profile"

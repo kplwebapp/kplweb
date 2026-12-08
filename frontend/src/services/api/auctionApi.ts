@@ -116,9 +116,14 @@ export interface AuctionSnapshot {
 }
 
 export const auctionPublicApi = {
+  access: () => apiClient.get<ApiEnvelope<{ allowed: boolean }>>('/auctions/access'),
   list: () => apiClient.get<ApiEnvelope<PublicAuctionSummary[]>>('/auctions/public'),
   snapshot: (auctionId: number) => apiClient.get<ApiEnvelope<AuctionSnapshot>>(`/auctions/${auctionId}/public`),
-  streamUrl: (auctionId: number) => `${API_BASE_URL}/auctions/${auctionId}/stream`,
+  streamUrl: (auctionId: number) => {
+    const token = localStorage.getItem('accessToken')
+    const qs = token ? `?access_token=${encodeURIComponent(token)}` : ''
+    return `${API_BASE_URL}/auctions/${auctionId}/stream${qs}`
+  },
 };
 
 // ---------- Administration ----------

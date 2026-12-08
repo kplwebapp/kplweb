@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { AppHeader } from '@/components/layout/AppHeader'
@@ -10,7 +11,8 @@ import { PageIntro } from '@/components/ui/PageIntro'
 import { Screen } from '@/components/ui/Screen'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { pageContent } from '@/content/pages'
-import { useAuctions } from '@/hooks/useKplData'
+import { useAuctionAccess, useAuctions } from '@/hooks/useKplData'
+import { useAuth } from '@/services/AuthProvider'
 import { useTheme } from '@/theme/ThemeProvider'
 import { radii, spacing } from '@/theme/spacing'
 import { truncateText } from '@/utils/auctionFormat'
@@ -21,7 +23,53 @@ const copy = pageContent.auction
 export function AuctionScreen() {
   const router = useRouter()
   const { theme } = useTheme()
+  const { status } = useAuth()
+  const accessQuery = useAuctionAccess()
   const auctionsQuery = useAuctions()
+
+  useEffect(() => {
+    if (status === 'anonymous') {
+      router.replace('/login')
+    }
+  }, [router, status])
+
+  if (status === 'loading' || status === 'anonymous') {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <AppHeader variant="home" showMenu />
+        <Screen>
+          <AppText muted>Checking auction access…</AppText>
+        </Screen>
+      </View>
+    )
+  }
+
+  if (accessQuery.isLoading) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <AppHeader variant="home" showMenu />
+        <Screen>
+          <AppText muted>Verifying auction access…</AppText>
+        </Screen>
+      </View>
+    )
+  }
+
+  if (accessQuery.isError || accessQuery.data?.allowed === false) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <AppHeader variant="home" showMenu />
+        <Screen>
+          <EmptyState
+            art="auction"
+            title="Auction locked"
+            description="Only players with an approved tournament registration can view the auction board."
+          />
+          <Button label="Browse tournaments" onPress={() => router.push('/(tabs)/matches')} />
+        </Screen>
+      </View>
+    )
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>

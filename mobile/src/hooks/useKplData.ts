@@ -54,21 +54,33 @@ export function useTeams() {
 }
 
 export function useAuctions() {
+  const { accessToken, status } = useAuth()
   return useQuery({
-    queryKey: ['auctions-public'],
+    queryKey: ['auctions-public', accessToken],
+    enabled: status === 'authenticated' && Boolean(accessToken),
     queryFn: async () => {
-      const rows = await kplApi.listAuctions()
+      const rows = await kplApi.listAuctions({ token: accessToken })
       return rows.map(mapAuction)
     },
   })
 }
 
 export function useAuctionSnapshot(auctionId: string) {
+  const { accessToken, status } = useAuth()
   return useQuery({
-    queryKey: ['auction-snapshot', auctionId],
-    enabled: Boolean(auctionId),
+    queryKey: ['auction-snapshot', auctionId, accessToken],
+    enabled: Boolean(auctionId) && status === 'authenticated' && Boolean(accessToken),
     refetchInterval: 5000,
-    queryFn: () => kplApi.getAuctionSnapshot(auctionId),
+    queryFn: () => kplApi.getAuctionSnapshot(auctionId, { token: accessToken }),
+  })
+}
+
+export function useAuctionAccess() {
+  const { accessToken, status } = useAuth()
+  return useQuery({
+    queryKey: ['auction-access', accessToken],
+    enabled: status === 'authenticated' && Boolean(accessToken),
+    queryFn: () => kplApi.auctionAccess({ token: accessToken }),
   })
 }
 

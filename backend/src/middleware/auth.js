@@ -65,4 +65,15 @@ const optionalAuth = async (req, res, next) => {
   return authenticate(req, res, next);
 };
 
-module.exports = { authenticate, optionalAuth };
+/**
+ * Same as authenticate, but also accepts `?access_token=` for EventSource / SSE clients
+ * that cannot set an Authorization header.
+ */
+const authenticateWithQueryToken = async (req, res, next) => {
+  if (!req.headers.authorization?.startsWith('Bearer ') && typeof req.query.access_token === 'string') {
+    req.headers.authorization = `Bearer ${req.query.access_token}`;
+  }
+  return authenticate(req, res, next);
+};
+
+module.exports = { authenticate, optionalAuth, authenticateWithQueryToken };

@@ -78,11 +78,16 @@ async function userWithRole(label, roleId) {
 }
 
 /** Opens the live stream and resolves with each snapshot as it arrives. */
-function openStream(auctionId) {
+function openStream(auctionId, token = tokens.operator) {
   const snapshots = [];
   const waiters = [];
   let headers;
-  const req = http.get(`${base}/api/auctions/${auctionId}/stream`, { headers: { 'Accept-Encoding': 'gzip' } }, (res) => {
+  const req = http.get(`${base}/api/auctions/${auctionId}/stream`, {
+    headers: {
+      'Accept-Encoding': 'gzip',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  }, (res) => {
     headers = res.headers;
     let buffer = '';
     res.setEncoding('utf8');
@@ -164,8 +169,15 @@ after(async () => {
 });
 
 describe('auction access', () => {
-  it('lets anyone read public auction data', async () => {
-    assert.equal((await api('GET', '/auctions/public')).status, 200);
+  it('requires login to read the player auction board', async () => {
+    assert.equal((await api('GET', '/auctions/public')).status, 401);
+    assert.equal((await api('GET', '/auctions/access')).status, 401);
+  });
+
+  it('lets approved players and auction staff read the player board', async () => {
+    // Operator has auctions:read via staff permissions.
+    assert.equal((await api('GET', '/auctions/public', { token: tokens.operator })).status, 200);
+    assert.equal((await api('GET', '/auctions/access', { token: tokens.operator })).body.data.allowed, true);
   });
 
   it('requires a login and the right permission for administration', async () => {

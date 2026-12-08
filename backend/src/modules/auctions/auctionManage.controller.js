@@ -7,6 +7,7 @@ const stream = require('./auctionStream');
 const repo = require('./auctionManage.repository');
 const { exportCsv } = require('./auctionReports');
 const { getUserPermissions } = require('../../middleware/authorize');
+const { canViewPublicAuction } = require('../../middleware/requireAuctionViewer');
 const { PERMISSIONS } = require('@kpl/shared');
 
 stream.setSnapshotBuilder(snapshot.getSnapshot);
@@ -35,7 +36,10 @@ const abilities = async (req) => {
 };
 
 const controller = {
-  // Public (read-only)
+  // Player / staff live board (read-only)
+  access: ok(async (req) => ({
+    allowed: await canViewPublicAuction(req.user),
+  })),
   publicList: ok(() => snapshot.listPublicCards()),
   publicSnapshot: ok(async (req) => {
     const data = await snapshot.getSnapshot(auctionId(req));

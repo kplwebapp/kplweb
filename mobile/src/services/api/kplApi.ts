@@ -217,10 +217,14 @@ export const kplApi = {
 
   listTeams: (opts: TokenOpts = {}) => getData<TeamApiRow[]>('/teams', opts.token),
 
-  listAuctions: () => getData<PublicAuctionCard[]>('/auctions/public'),
+  auctionAccess: (opts: TokenOpts = {}) =>
+    getData<{ allowed: boolean }>('/auctions/access', opts.token),
 
-  getAuctionSnapshot: (auctionId: number | string) =>
-    getData<AuctionSnapshot>(`/auctions/${auctionId}/public`),
+  listAuctions: (opts: TokenOpts = {}) =>
+    getData<PublicAuctionCard[]>('/auctions/public', opts.token),
+
+  getAuctionSnapshot: (auctionId: number | string, opts: TokenOpts = {}) =>
+    getData<AuctionSnapshot>(`/auctions/${auctionId}/public`, opts.token),
 
   listSponsors: () => getData<SponsorRow[]>('/sponsors'),
 
