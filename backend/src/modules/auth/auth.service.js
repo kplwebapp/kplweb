@@ -262,19 +262,18 @@ const logoutAll = async (userId, currentSessionId, { keepCurrent = false } = {})
   return { revoked: count };
 };
 
-/** Temporary mobile allowlist for app testing (must match mobile ALLOWED_LOGIN_MOBILES). */
-const DEV_LOGIN_MOBILES = new Set(['9726101600']);
+/** Demo mobile allowlist until SMS is wired (must match mobile ALLOWED_LOGIN_MOBILES). */
+const DEMO_LOGIN_MOBILES = new Set(['9726101600']);
 
-const isDevLoginMobile = (digits) => {
-  if (env.nodeEnv === 'production') return false;
-  return [...DEV_LOGIN_MOBILES].some((allowed) => digits === allowed || digits.endsWith(allowed));
-};
+const isDemoLoginMobile = (digits) =>
+  [...DEMO_LOGIN_MOBILES].some((allowed) => digits === allowed || digits.endsWith(allowed));
 
 /**
- * Non-prod only: ensure the allowlisted test mobile can log in without waiting for admin approval.
+ * Ensure the allowlisted demo mobile can log in without waiting for admin approval.
  * Creates a PLAYER account when missing, or activates an existing pending one.
+ * Kept in production while SMS is unavailable so APK / website demos can sign in.
  */
-const ensureDevLoginUser = async (digits) => {
+const ensureDemoLoginUser = async (digits) => {
   let user = await authRepository.findByMobileDigits(digits);
   if (user) {
     if (!user.is_active) {
@@ -323,16 +322,16 @@ const requestMobileOtp = async ({ mobile }) => {
   }
 
   let user = await authRepository.findByMobileDigits(digits);
-  if (!user && isDevLoginMobile(digits)) {
-    user = await ensureDevLoginUser(digits);
+  if (!user && isDemoLoginMobile(digits)) {
+    user = await ensureDemoLoginUser(digits);
   }
   if (!user) {
     throw new ApiError(404, 'No account found for this mobile number. Please register.');
   }
 
   if (!user.is_active) {
-    if (isDevLoginMobile(digits)) {
-      user = await ensureDevLoginUser(digits);
+    if (isDemoLoginMobile(digits)) {
+      user = await ensureDemoLoginUser(digits);
     } else {
       throw new ApiError(
         403,
@@ -358,16 +357,16 @@ const requestMobileOtp = async ({ mobile }) => {
 const verifyMobileOtp = async ({ mobile, otp }, meta = {}) => {
   const digits = digitsOnly(mobile);
   let user = await authRepository.findByMobileDigits(digits);
-  if (!user && isDevLoginMobile(digits)) {
-    user = await ensureDevLoginUser(digits);
+  if (!user && isDemoLoginMobile(digits)) {
+    user = await ensureDemoLoginUser(digits);
   }
   if (!user) {
     throw new ApiError(404, 'No account found for this mobile number. Please register.');
   }
 
   if (!user.is_active) {
-    if (isDevLoginMobile(digits)) {
-      user = await ensureDevLoginUser(digits);
+    if (isDemoLoginMobile(digits)) {
+      user = await ensureDemoLoginUser(digits);
     } else {
       throw new ApiError(
         403,

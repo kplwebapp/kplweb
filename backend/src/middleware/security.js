@@ -19,10 +19,20 @@ const securityMiddleware = [
   }),
 ];
 
+const DEMO_LOGIN_MOBILES = new Set(['9726101600']);
+
+const isDemoLoginMobileBody = (req) => {
+  const digits = String(req.body?.mobile || '').replace(/\D/g, '');
+  if (!digits) return false;
+  return [...DEMO_LOGIN_MOBILES].some((allowed) => digits === allowed || digits.endsWith(allowed));
+};
+
 const authRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 40,
   message: { success: false, message: 'Too many authentication attempts' },
+  // Demo OTP login is exercised often during APK / QA; do not lock out the allowlisted mobile.
+  skip: isDemoLoginMobileBody,
 });
 
 module.exports = { securityMiddleware, authRateLimit };

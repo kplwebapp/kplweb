@@ -43,23 +43,21 @@ export function LoginScreen() {
     router.replace('/(tabs)')
   }
 
-  /** One-step path for the allowlisted test mobile: request OTP and auto-verify when Dev OTP is returned. */
+  /** One-step path for the allowlisted test mobile: request OTP then verify with demo/dev code. */
   const continueToDashboard = async () => {
     setError('')
     if (!assertAllowedMobile()) return
     setLoading(true)
     try {
       const requested = await authApi.requestOtp(mobile.trim())
-      const code = requested.data.devOtp
-      if (code) {
-        const verified = await authApi.verifyOtp(mobile.trim(), code)
-        await completeLogin(verified.data.accessToken, verified.data.refreshToken, verified.data.user)
-        return
-      }
-      setOtpSent(true)
-      setDevOtp(null)
+      const code = (requested.data.devOtp || otp.trim() || '123456').trim()
+      setDevOtp(requested.data.devOtp ?? code)
+      setOtp(code)
+      const verified = await authApi.verifyOtp(mobile.trim(), code)
+      await completeLogin(verified.data.accessToken, verified.data.refreshToken, verified.data.user)
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Could not sign in')
+      setOtpSent(true)
     } finally {
       setLoading(false)
     }
